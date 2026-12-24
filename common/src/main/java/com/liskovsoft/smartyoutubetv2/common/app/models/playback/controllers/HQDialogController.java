@@ -133,7 +133,8 @@ public class HQDialogController extends BasePlayerController {
 
         for (Map.Entry<String, FormatItem> entry : best.entrySet()) {
             FormatItem format = entry.getValue();
-            options.add(UiOptionItem.from(entry.getKey(), this::selectFormatOption, format.isSelected(), format));
+            options.add(UiOptionItem.from(entry.getKey(),
+                    option -> selectFormatOption(UiOptionItem.from(format, this::selectFormatOption)), format.isSelected()));
         }
 
         return options;
