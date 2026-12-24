@@ -48,6 +48,8 @@ public class HQDialogController extends BasePlayerController {
 
         addQualityCategories();
         addAudioLanguage();
+        addSpeedCategory();
+        addRepeatCategory();
         addPresetsCategory();
         addVideoZoomCategory();
         addNetworkEngine();
@@ -61,6 +63,21 @@ public class HQDialogController extends BasePlayerController {
         appendOptions(mCategories);
 
         mAppDialogPresenter.showDialog(getContext().getString(R.string.playback_settings), this::onDialogHide);
+    }
+
+    private void addSpeedCategory() {
+        if (getPlayer() == null) {
+            return;
+        }
+        addCategoryInt(AppDialogUtil.createSpeedListCategory(getContext(), getPlayer()));
+    }
+
+    private void addRepeatCategory() {
+        addCategoryInt(AppDialogUtil.createPlaybackModeCategory(getContext(), () -> {
+            if (getPlayer() != null) {
+                getPlayer().setButtonState(R.id.action_repeat, getPlayerData().getPlaybackMode());
+            }
+        }));
     }
 
     private void addQualityCategories() {
