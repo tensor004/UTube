@@ -1,7 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions;
 
 import android.content.Context;
-import android.graphics.drawable.BitmapDrawable;
+import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.Action;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
@@ -11,10 +11,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 public class HighQualityAction extends Action {
     public HighQualityAction(Context context) {
         super(R.id.lb_control_high_quality);
-        BitmapDrawable uncoloredDrawable = (BitmapDrawable) ActionHelpers.getStyledDrawable(context,
-                R.styleable.lbPlaybackControlsActionIcons_high_quality);
-
-        setIcon(uncoloredDrawable);
+        setIcon(ContextCompat.getDrawable(context, R.drawable.utube_settings));
         setLabel1(context.getString(
                 R.string.playback_settings));
     }
