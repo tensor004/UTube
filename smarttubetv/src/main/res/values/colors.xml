@@ -31,10 +31,10 @@
     <color name="player_background">#FF000000</color>
 
     <!-- Dark color scheme -->
-    <color name="scheme_grey_background">#181818</color>
-    <color name="scheme_grey_background_dark">#181818</color>
+    <color name="scheme_grey_background">#000000</color>
+    <color name="scheme_grey_background_dark">#000000</color>
     <color name="scheme_grey_shelf_background_dark">#000000</color>
-    <color name="scheme_grey_card_background_dark">#121212</color>
+    <color name="scheme_grey_card_background_dark">#0D0D0D</color>
 
     <!-- Red color scheme -->
     <color name="scheme_red_background">#131313</color>

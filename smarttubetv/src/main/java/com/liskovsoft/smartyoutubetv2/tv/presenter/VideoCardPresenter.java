@@ -93,8 +93,15 @@ public class VideoCardPresenter extends LongClickPresenter {
     }
 
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
-        int backgroundColor = selected ? mSelectedBackgroundColor : mDefaultBackgroundColor;
-        int textColor = selected ? mSelectedTextColor : mDefaultTextColor;
+        // UTube: keep the card dark when focused and draw a white outline instead
+        boolean useOutline = VERSION.SDK_INT >= 23;
+        boolean invert = selected && !useOutline;
+        int backgroundColor = invert ? mSelectedBackgroundColor : mDefaultBackgroundColor;
+        int textColor = invert ? mSelectedTextColor : mDefaultTextColor;
+
+        if (useOutline) {
+            view.setForeground(selected ? ContextCompat.getDrawable(view.getContext(), R.drawable.utube_card_focus) : null);
+        }
 
         // Both background colors should be set because the view's
         // background is temporarily visible during animations.
