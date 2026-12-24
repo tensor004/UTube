@@ -10,6 +10,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +21,7 @@ public class HQDialogController extends BasePlayerController {
     private static final String TAG = HQDialogController.class.getSimpleName();
     private static final int VIDEO_FORMATS_ID = 132;
     private static final int AUDIO_FORMATS_ID = 133;
+    private static final int SIMPLE_QUALITY_ID = 134;
     // NOTE: using map, because same item could be changed time to time
     private final Map<Integer, OptionCategory> mCategories = new LinkedHashMap<>();
     private final Map<Integer, OptionCategory> mCategoriesInt = new LinkedHashMap<>();
@@ -86,21 +88,80 @@ public class HQDialogController extends BasePlayerController {
         }
 
         List<FormatItem> videoFormats = getPlayer().getVideoFormats();
-        String videoFormatsTitle = getContext().getString(R.string.title_video_formats);
-
         List<FormatItem> audioFormats = getPlayer().getAudioFormats();
         String audioFormatsTitle = getContext().getString(R.string.title_audio_formats);
 
         addCategoryInt(OptionCategory.from(
+                SIMPLE_QUALITY_ID,
+                OptionCategory.TYPE_RADIO_LIST,
+                "Quality",
+                createSimpleQualityOptions(videoFormats)));
+        addCategoryInt(OptionCategory.from(
                 VIDEO_FORMATS_ID,
                 OptionCategory.TYPE_RADIO_LIST,
-                videoFormatsTitle,
+                "Custom quality",
                 UiOptionItem.from(videoFormats, this::selectFormatOption, getContext().getString(R.string.option_disabled))));
         addCategoryInt(OptionCategory.from(
                 AUDIO_FORMATS_ID,
                 OptionCategory.TYPE_RADIO_LIST,
                 audioFormatsTitle,
                 UiOptionItem.from(audioFormats, this::selectFormatOption, getContext().getString(R.string.option_disabled))));
+    }
+
+    /**
+     * One entry per resolution. The current format wins, then SDR codecs in the order avc, vp9, av1.
+     */
+    private List<OptionItem> createSimpleQualityOptions(List<FormatItem> formats) {
+        Map<String, FormatItem> best = new LinkedHashMap<>();
+
+        if (formats != null) {
+            for (FormatItem format : formats) {
+                if (format.getTitle() == null || format.getHeight() <= 0) {
+                    continue; // "Disabled" entry stays in the custom list
+                }
+
+                String label = getQualityLabel(format);
+                FormatItem current = best.get(label);
+
+                if (current == null || getQualityScore(format) > getQualityScore(current)) {
+                    best.put(label, format);
+                }
+            }
+        }
+
+        List<OptionItem> options = new ArrayList<>();
+
+        for (Map.Entry<String, FormatItem> entry : best.entrySet()) {
+            FormatItem format = entry.getValue();
+            options.add(UiOptionItem.from(entry.getKey(), this::selectFormatOption, format.isSelected(), format));
+        }
+
+        return options;
+    }
+
+    private String getQualityLabel(FormatItem format) {
+        String title = format.getTitle().toString();
+        String label = title.split(",")[0].trim();
+
+        if (format.getFrameRate() >= 48) {
+            label += " 60fps";
+        }
+
+        if (title.contains("HDR")) {
+            label += " HDR";
+        }
+
+        return label;
+    }
+
+    private int getQualityScore(FormatItem format) {
+        if (format.isSelected()) {
+            return 4;
+        }
+
+        String title = format.getTitle().toString();
+
+        return title.contains("avc") ? 3 : title.contains("vp9") ? 2 : 1;
     }
 
     private void selectFormatOption(OptionItem option) {

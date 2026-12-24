@@ -128,6 +128,7 @@
     </style>
     <style name="App.Theme.DarkGrey.Preferences" parent="App.Theme.Leanback.Preferences">
         <item name="android:colorPrimary" tools:targetApi="21">@color/scheme_grey_background</item>
+        <item name="android:colorPrimaryDark" tools:targetApi="21">@color/scheme_grey_background</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/semi_red</item>
     </style>
     <style name="App.Theme.DarkGrey.GuidedStep" parent="App.Theme.Leanback.GuidedStep">
