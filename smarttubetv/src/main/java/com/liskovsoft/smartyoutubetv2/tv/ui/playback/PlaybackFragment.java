@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.playback;
 
+import java.util.Collections;
 import android.media.session.PlaybackState;
 import android.os.Build.VERSION;
 import android.os.Bundle;
@@ -1322,6 +1323,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mPlayerGlue != null) {
             mPlayerGlue.setButtonState(buttonId, buttonState);
         }
+    }
+
+    @Override
+    public Map<Integer, CharSequence> getOverflowButtons() {
+        return mPlayerGlue != null ? mPlayerGlue.getOverflowButtons() : Collections.emptyMap();
     }
 
     @Override

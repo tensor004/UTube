@@ -13,6 +13,7 @@
  */
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks;
 
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector;
 import android.content.Context;
 import android.graphics.Rect;
 import android.util.AttributeSet;
@@ -71,7 +72,24 @@ class ControlBar extends LinearLayout {
         setFocusIndex(-1);
     }
 
+    /**
+     * UTube: position of the play button, -1 if this bar has no transport controls
+     */
+    private int getPlayIndex() {
+        for (int i = 0; i < getChildCount(); i++) {
+            if (ControlButtonPresenterSelector.TAG_PLAY.equals(getChildAt(i).getTag())) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
     int getDefaultFocusIndex() {
+        if (getPlayIndex() >= 0) {
+            return getPlayIndex();
+        }
+
         return mDefaultFocusToMiddle ? getChildCount() / 2 : 0;
     }
 
@@ -128,6 +146,10 @@ class ControlBar extends LinearLayout {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        if (getPlayIndex() >= 0 && MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+            setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), getMeasuredHeight());
+            return;
+        }
         if (mChildMarginFromCenter <= 0) {
             return;
         }
@@ -145,6 +167,66 @@ class ControlBar extends LinearLayout {
             totalExtraMargin += extraMargin;
         }
         setMeasuredDimension(getMeasuredWidth() + totalExtraMargin, getMeasuredHeight());
+    }
+
+    /**
+     * UTube: one row with three groups. Start: everything before the transport buttons,
+     * center: previous/play/next, end: the rest.
+     */
+    @Override
+    protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        int play = getPlayIndex();
+
+        if (play < 0) {
+            super.onLayout(changed, l, t, r, b);
+            return;
+        }
+
+        int first = play > 0 && isTransport(play - 1) ? play - 1 : play;
+        int last = play + 1 < getChildCount() && isTransport(play + 1) ? play + 1 : play;
+        int gap = dp(4);
+        int centerGap = dp(8);
+        int width = r - l;
+
+        int startWidth = groupWidth(0, first - 1, gap);
+        int endWidth = groupWidth(last + 1, getChildCount() - 1, gap);
+        int centerWidth = groupWidth(first, last, centerGap);
+
+        // Play button stays in the middle of the screen unless a side group needs the space
+        int centerStart = (width - centerWidth) / 2;
+        centerStart = Math.min(centerStart, width - endWidth - centerGap - centerWidth);
+        centerStart = Math.max(centerStart, startWidth + centerGap);
+
+        layoutGroup(0, first - 1, 0, gap);
+        layoutGroup(first, last, centerStart, centerGap);
+        layoutGroup(last + 1, getChildCount() - 1, width - endWidth, gap);
+    }
+
+    private boolean isTransport(int index) {
+        return ControlButtonPresenterSelector.TAG_TRANSPORT.equals(getChildAt(index).getTag());
+    }
+
+    private int groupWidth(int from, int to, int gap) {
+        int width = 0;
+
+        for (int i = from; i <= to; i++) {
+            width += getChildAt(i).getMeasuredWidth() + (i > from ? gap : 0);
+        }
+
+        return width;
+    }
+
+    private void layoutGroup(int from, int to, int x, int gap) {
+        for (int i = from; i <= to; i++) {
+            View child = getChildAt(i);
+            int top = (getMeasuredHeight() - child.getMeasuredHeight()) / 2;
+            child.layout(x, top, x + child.getMeasuredWidth(), top + child.getMeasuredHeight());
+            x += child.getMeasuredWidth() + gap;
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void setFocusIndex(int index) {

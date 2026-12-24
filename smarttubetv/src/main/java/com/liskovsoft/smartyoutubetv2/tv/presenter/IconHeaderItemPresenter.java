@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
+import android.graphics.PorterDuff;
+import android.graphics.Color;
 import android.content.Context;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -27,6 +29,7 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 public class IconHeaderItemPresenter extends RowHeaderPresenter {
     private static final String TAG = IconHeaderItemPresenter.class.getSimpleName();
     private float mUnselectedAlpha;
+    private static boolean sExpanded = true;
     private final int mResId;
     private final String mIconUrl;
     private Drawable mDefaultIcon;
@@ -82,6 +85,23 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         TextView label = rootView.findViewById(R.id.header_label);
         if (label != null) {
             label.setText(headerItem.getName());
+            label.setVisibility(sExpanded ? View.VISIBLE : View.GONE);
+        }
+        rootView.setContentDescription(headerItem.getName());
+    }
+
+    /**
+     * UTube: names are shown only while the sidebar has focus
+     */
+    public static void setExpanded(boolean expanded, ViewGroup list) {
+        sExpanded = expanded;
+
+        for (int i = 0; list != null && i < list.getChildCount(); i++) {
+            View label = list.getChildAt(i).findViewById(R.id.header_label);
+
+            if (label != null) {
+                label.setVisibility(expanded ? View.VISIBLE : View.GONE);
+            }
         }
     }
 
@@ -96,6 +116,20 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
         holder.view.setAlpha(mUnselectedAlpha + holder.getSelectLevel() *
                 (1.0f - mUnselectedAlpha));
+
+        // UTube: the selected section gets a white circle
+        ImageView icon = holder.view.findViewById(R.id.header_icon);
+
+        if (icon != null) {
+            boolean selected = holder.getSelectLevel() > 0.5f;
+            icon.setBackgroundResource(selected ? R.drawable.utube_circle : 0);
+
+            if (selected && mIconUrl == null) {
+                icon.setColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN);
+            } else {
+                icon.clearColorFilter();
+            }
+        }
     }
 
     private final RequestListener<Drawable> mErrorListener = new RequestListener<Drawable>() {

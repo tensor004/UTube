@@ -56,6 +56,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoZoomAction;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -172,9 +173,8 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SUBTITLES)) {
             adapter.add(mActions.get(R.id.lb_control_closed_captioning));
         }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY)) {
-            adapter.add(mActions.get(R.id.lb_control_high_quality));
-        }
+        // Always shown: the settings panel also holds the extra buttons
+        adapter.add(mActions.get(R.id.lb_control_high_quality));
     }
 
     @Override
@@ -299,6 +299,26 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
 
     public void setButtonState(int buttonId, int buttonState) {
         setActionIndex(mActions.get(buttonId), buttonState);
+    }
+
+    /**
+     * UTube: enabled buttons that have no place in the single row. Id to name.
+     */
+    public Map<Integer, CharSequence> getOverflowButtons() {
+        Map<Integer, CharSequence> result = new LinkedHashMap<>();
+        PlaybackControlsRow row = getControlsRow();
+        ObjectAdapter adapter = row != null ? row.getSecondaryActionsAdapter() : null;
+
+        if (adapter != null) {
+            for (int i = 0; i < adapter.size(); i++) {
+                Action action = (Action) adapter.get(i);
+                if (mActions.containsKey((int) action.getId())) {
+                    result.put((int) action.getId(), action.getLabel1());
+                }
+            }
+        }
+
+        return result;
     }
 
     public void setChannelIcon(String iconUrl) {

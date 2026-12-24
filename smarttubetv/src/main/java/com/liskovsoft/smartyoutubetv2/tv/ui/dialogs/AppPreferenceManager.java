@@ -119,6 +119,7 @@ public class AppPreferenceManager {
             Preference preference = new Preference(mContext);
             preference.setPersistent(false);
             preference.setTitle(item.getTitle());
+            preference.setSummary(item.getDescription()); // UTube: current value
             preference.setOnPreferenceClickListener(pref -> {
                 item.onSelect(true);
                 return true;
@@ -175,9 +176,18 @@ public class AppPreferenceManager {
         pref.setEntryValues(prefData.values);
         pref.setValue(prefData.defaultValue);
 
+        // UTube: show the selected value next to the name
+        for (OptionItem optionItem : category.options) {
+            if (optionItem.isSelected()) {
+                setValueSummary(pref, optionItem);
+                break;
+            }
+        }
+
         pref.setOnPreferenceChangeListener((preference, newValue) -> {
             for (OptionItem optionItem : category.options) {
                 if (newValue.equals(optionItem.toString())) {
+                    setValueSummary(pref, optionItem);
                     optionItem.onSelect(true);
                     break;
                 }
@@ -185,6 +195,13 @@ public class AppPreferenceManager {
 
             return true;
         });
+    }
+
+    private void setValueSummary(ListPreference pref, OptionItem item) {
+        if (item.getTitle() != null) {
+            // ListPreference treats the summary as a format string
+            pref.setSummary(item.getTitle().toString().replace("%", "%%"));
+        }
     }
 
     private void initMultiSelectListPreference(OptionCategory category, MultiSelectListPreference pref) {

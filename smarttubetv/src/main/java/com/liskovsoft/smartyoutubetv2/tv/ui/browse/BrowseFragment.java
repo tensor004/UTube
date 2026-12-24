@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
+import android.view.ViewGroup.MarginLayoutParams;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -104,6 +105,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         super.onActivityCreated(savedInstanceState);
 
         setupEventListeners();
+        setupSidebar();
 
         prepareEntranceTransition();
 
@@ -150,6 +152,62 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         setOnSearchClickedListener(view -> SearchPresenter.instance(getContext()).startSearch(null));
     }
 
+    /**
+     * UTube: a slim icon sidebar that stays visible and widens while it has focus
+     */
+    private void setupSidebar() {
+        setBrowseTransitionListener(new BrowseTransitionListener() {
+            @Override
+            public void onHeadersTransitionStart(boolean withHeaders) {
+                expandSidebar(withHeaders);
+            }
+        });
+
+        View title = getTitleView();
+
+        if (title != null && title.getLayoutParams() instanceof MarginLayoutParams) {
+            MarginLayoutParams params = (MarginLayoutParams) title.getLayoutParams();
+            params.setMarginStart(dp(72));
+            title.setLayoutParams(params);
+        }
+
+        if (getView() != null) {
+            getView().post(() -> expandSidebar(isShowingHeaders()));
+        }
+    }
+
+    private void expandSidebar(boolean expand) {
+        HeadersSupportFragment headers = getHeadersSupportFragment();
+
+        if (headers == null || headers.getView() == null || headers.getVerticalGridView() == null) {
+            return;
+        }
+
+        View root = headers.getView();
+        View list = headers.getVerticalGridView();
+        int width = dp(expand ? 230 : 72);
+
+        View fade = root.findViewById(R.id.fade_out_edge);
+
+        if (fade != null) {
+            fade.setVisibility(View.GONE);
+        }
+
+        root.setPadding(0, 0, 0, 0);
+
+        for (View view : new View[] {root, list}) {
+            ViewGroup.LayoutParams params = view.getLayoutParams();
+            params.width = width;
+            view.setLayoutParams(params);
+        }
+
+        IconHeaderItemPresenter.setExpanded(expand, headers.getVerticalGridView());
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
     private void setupFragmentFactory() {
         mSectionFragmentFactory = new BrowseSectionFragmentFactory(
                 (row) -> {
@@ -185,6 +243,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             return;
         }
 
+        setHeadersPinned(true);
         setHeadersState(HEADERS_ENABLED);
         setHeadersTransitionOnBackEnabled(true);
 
@@ -519,11 +578,10 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             return;
         }
 
-        int appLogoRes = Helpers.getThemeAttr(getContext(), R.attr.appLogo);
-
         Drawable bridgeIcon = Utils.getDrawable(getContext(), splashPresenter.getBridgePackageName(), "app_icon");
 
         // Top right corner logo
-        setBadgeDrawable(bridgeIcon != null ? bridgeIcon : appLogoRes > 0 ? ContextCompat.getDrawable(getContext(), appLogoRes) : null);
+        // UTube: no app logo, keep the home screen clean
+        setBadgeDrawable(bridgeIcon);
     }
 }

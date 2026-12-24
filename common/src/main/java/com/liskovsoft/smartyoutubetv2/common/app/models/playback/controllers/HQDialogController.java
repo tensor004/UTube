@@ -11,6 +11,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,6 +23,7 @@ public class HQDialogController extends BasePlayerController {
     private static final int VIDEO_FORMATS_ID = 132;
     private static final int AUDIO_FORMATS_ID = 133;
     private static final int SIMPLE_QUALITY_ID = 134;
+    private static final int CAPTIONS_ID = 135;
     // NOTE: using map, because same item could be changed time to time
     private final Map<Integer, OptionCategory> mCategories = new LinkedHashMap<>();
     private final Map<Integer, OptionCategory> mCategoriesInt = new LinkedHashMap<>();
@@ -49,6 +51,7 @@ public class HQDialogController extends BasePlayerController {
         fitVideoIntoDialog();
 
         addQualityCategories();
+        addCaptionsButton();
         addAudioLanguage();
         addSpeedCategory();
         addRepeatCategory();
@@ -63,8 +66,58 @@ public class HQDialogController extends BasePlayerController {
 
         appendOptions(mCategoriesInt);
         appendOptions(mCategories);
+        appendOverflowButtons();
 
         mAppDialogPresenter.showDialog(getContext().getString(R.string.playback_settings), this::onDialogHide);
+    }
+
+    private void addCaptionsButton() {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        FormatItem subtitle = getPlayer().getSubtitleFormat();
+        CharSequence value = subtitle == null || subtitle.isDefault() || subtitle.getTitle() == null ?
+                getContext().getString(R.string.option_disabled) : subtitle.getTitle();
+
+        addCategoryInt(OptionCategory.from(
+                CAPTIONS_ID,
+                OptionCategory.TYPE_SINGLE_BUTTON,
+                getContext().getString(R.string.subtitle_category_title),
+                Collections.singletonList(UiOptionItem.from(
+                        getContext().getString(R.string.subtitle_category_title),
+                        value,
+                        option -> getMainController().onButtonLongClicked(
+                                R.id.lb_control_closed_captioning,
+                                getPlayer().getButtonState(R.id.lb_control_closed_captioning))))));
+    }
+
+    /**
+     * The player buttons that don't fit into the single row
+     */
+    private void appendOverflowButtons() {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        for (Map.Entry<Integer, CharSequence> button : getPlayer().getOverflowButtons().entrySet()) {
+            int buttonId = button.getKey();
+
+            mAppDialogPresenter.appendSingleButton(UiOptionItem.from(button.getValue(), option -> {
+                if (getPlayer() == null) {
+                    return;
+                }
+
+                int state = getPlayer().getButtonState(buttonId);
+
+                // These leave the player, so close the panel first
+                if (buttonId == R.id.action_pip || buttonId == R.id.action_search) {
+                    mAppDialogPresenter.closeDialog();
+                }
+
+                getMainController().onButtonClicked(buttonId, state);
+            }));
+        }
     }
 
     private void addSpeedCategory() {

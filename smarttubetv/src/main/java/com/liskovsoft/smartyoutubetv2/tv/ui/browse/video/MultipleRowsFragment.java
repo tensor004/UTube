@@ -1,5 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse.video;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.FeaturedRowPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.FeaturedRow;
 import android.os.Bundle;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
@@ -52,6 +55,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
     private ShortsCardPresenter mShortsPresenter;
     private int mSelectedRowIndex = -1;
     private ChannelHeaderCallback mChannelHeaderCallback;
+    private FeaturedRow mFeaturedRow;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -97,6 +101,23 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             presenterSelector.addClassPresenter(ListRow.class, mRowPresenter);
             presenterSelector.addClassPresenter(ChannelHeaderCallback.class, new ChannelHeaderPresenter());
 
+            presenterSelector.addClassPresenter(FeaturedRow.class, new FeaturedRowPresenter(new FeaturedRowPresenter.Callback() {
+                @Override
+                public void onClicked(Video video) {
+                    mMainPresenter.onVideoItemClicked(video);
+                }
+
+                @Override
+                public void onLongClicked(Video video) {
+                    mMainPresenter.onVideoItemLongClicked(video);
+                }
+
+                @Override
+                public void onSelected(Video video) {
+                    mMainPresenter.onVideoItemSelected(video);
+                }
+            }));
+
             mRowsAdapter = new ArrayObjectAdapter(presenterSelector);
             setAdapter(mRowsAdapter);
         }
@@ -111,6 +132,8 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
 
     @Override
     public void clear() {
+        mFeaturedRow = null;
+
         if (mRowsAdapter != null) {
             mRowsAdapter.clear();
             if (mChannelHeaderCallback != null) {
@@ -219,7 +242,18 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             group.setPosition(group.getPosition() + 1);
         }
 
+        // Same for the featured banner
+        if (group.getPosition() != -1 && mFeaturedRow != null) {
+            group.setPosition(group.getPosition() + 1);
+        }
+
         int action = group.getAction();
+
+        if (action == VideoGroup.ACTION_REMOVE && mFeaturedRow != null && group.getVideos() != null
+                && group.getVideos().contains(mFeaturedRow.getVideo())) {
+            mRowsAdapter.remove(mFeaturedRow);
+            mFeaturedRow = null;
+        }
 
         if (action == VideoGroup.ACTION_REPLACE) {
             if (group.getPosition() == -1) {
@@ -246,6 +280,8 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         if (group.isEmpty()) {
             return;
         }
+
+        addFeaturedRow(group);
 
         VideoGroupObjectAdapter existingAdapter = GridFragmentHelper.findRelatedAdapter(mVideoGroupAdapters, group, this::freeze);
 
@@ -275,6 +311,26 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         }
 
         restorePosition();
+    }
+
+    /**
+     * UTube: the first regular video of the home feed becomes the banner
+     */
+    private void addFeaturedRow(VideoGroup group) {
+        if (mFeaturedRow != null || group.isShorts() || group.getSection() == null
+                || group.getSection().getId() != MediaGroup.TYPE_HOME) {
+            return;
+        }
+
+        for (Video video : group.getVideos()) {
+            if (video.videoId != null && !video.isShorts && !video.isUpcoming && video.getTitle() != null
+                    && (video.bgImageUrl != null || video.cardImageUrl != null)) {
+                mFeaturedRow = new FeaturedRow(video);
+                int index = mChannelHeaderCallback != null ? 1 : 0;
+                mRowsAdapter.add(Math.min(index, mRowsAdapter.size()), mFeaturedRow);
+                return;
+            }
+        }
     }
 
     private void restorePosition() {

@@ -13,6 +13,8 @@
  */
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips;
 
+import android.graphics.PorterDuff;
+import android.graphics.Color;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -33,10 +35,12 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PaddingAction;
  * Binds to items of type {@link Action}.
  */
 public class ControlButtonPresenterSelector extends PresenterSelector {
+    public static final String TAG_PLAY = "utube_play";
+    public static final String TAG_TRANSPORT = "utube_transport";
     private final ControlButtonPresenter mPrimaryPresenter =
-            new ControlButtonPresenter(R.layout.lb_control_button_primary);
+            new ControlButtonPresenter(com.liskovsoft.smartyoutubetv2.tv.R.layout.utube_control_button);
     private final ControlButtonPresenter mSecondaryPresenter =
-            new ControlButtonPresenter(R.layout.lb_control_button_secondary);
+            new ControlButtonPresenter(com.liskovsoft.smartyoutubetv2.tv.R.layout.utube_control_button);
     private final Presenter[] mPresenters = new Presenter[]{mPrimaryPresenter};
 
     public ControlButtonPresenterSelector(boolean tooltipsEnabled) {
@@ -74,6 +78,7 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
         ImageView mIcon;
         TextView mLabel;
         View mFocusableView;
+        boolean mIsAvatar;
 
         public ActionViewHolder(View view) {
             super(view);
@@ -95,7 +100,42 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
         public ViewHolder onCreateViewHolder(ViewGroup parent) {
             View v = LayoutInflater.from(parent.getContext())
                     .inflate(mLayoutResourceId, parent, false);
-            return new ActionViewHolder(v);
+            ActionViewHolder holder = new ActionViewHolder(v);
+            holder.mFocusableView.setOnFocusChangeListener((view, hasFocus) -> applyStyle(holder));
+            return holder;
+        }
+
+        private static void applyStyle(ActionViewHolder vh) {
+            boolean isPlay = TAG_PLAY.equals(vh.view.getTag());
+            boolean isFocused = vh.mFocusableView.hasFocus();
+
+            resize(vh.mFocusableView, isPlay ? 64 : 40);
+            resize(vh.mIcon, isPlay ? 34 : vh.mIsAvatar ? 40 : 30);
+            vh.mFocusableView.setBackgroundResource(isPlay ?
+                    com.liskovsoft.smartyoutubetv2.tv.R.drawable.utube_play_button :
+                    com.liskovsoft.smartyoutubetv2.tv.R.drawable.utube_button);
+
+            // Dark icon on a white circle. Channel avatar keeps its colors.
+            if (isPlay || (isFocused && !vh.mIsAvatar)) {
+                vh.mIcon.setColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN);
+            } else {
+                vh.mIcon.clearColorFilter();
+            }
+
+            float scale = isFocused ? 1.1f : 1f;
+            vh.view.setScaleX(scale);
+            vh.view.setScaleY(scale);
+        }
+
+        private static void resize(View view, int dp) {
+            int px = Math.round(dp * view.getResources().getDisplayMetrics().density);
+            ViewGroup.LayoutParams params = view.getLayoutParams();
+
+            if (params.width != px || params.height != px) {
+                params.width = px;
+                params.height = px;
+                view.setLayoutParams(params);
+            }
         }
 
         // Used inside: com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.ControlBarPresenter.ViewHolder.bindControlToAction()
@@ -106,12 +146,14 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
             ActionViewHolder vh = (ActionViewHolder) viewHolder;
 
             vh.mIcon.setImageDrawable(action.getIcon());
-            if (action instanceof PaddingAction) {
-                int padding = ((PaddingAction) action).getPadding();
-                if (padding > 0) {
-                    vh.mIcon.setPadding(padding, padding, padding, padding);
-                }
-            }
+            // UTube: views are reused, so set every property each time
+            int padding = action instanceof PaddingAction ? Math.max(((PaddingAction) action).getPadding(), 0) : 0;
+            vh.mIcon.setPadding(padding, padding, padding, padding);
+            vh.mIsAvatar = padding > 0;
+            vh.view.setTag(action instanceof PlaybackControlsRow.PlayPauseAction ? TAG_PLAY :
+                    action instanceof PlaybackControlsRow.SkipPreviousAction || action instanceof PlaybackControlsRow.SkipNextAction ?
+                            TAG_TRANSPORT : null);
+            applyStyle(vh);
             if (vh.mLabel != null) {
                 if (action.getIcon() == null) {
                     vh.mLabel.setText(action.getLabel1());

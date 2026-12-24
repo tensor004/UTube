@@ -1,5 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks;
 
+import android.widget.TextView;
+import android.text.TextUtils;
+import android.graphics.Color;
 import android.content.Context;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -82,6 +85,18 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                         viewHolder.getTitle().setLayoutParams(textParam);
                         viewHolder.getSubtitle().setLayoutParams(textParam);
                         viewHolder.getBody().setLayoutParams(textParam);
+
+                        // UTube: compact header
+                        styleLine(viewHolder.getTitle(), 20, Color.WHITE);
+                        styleLine(viewHolder.getSubtitle(), 13, 0xFF9E9E9E);
+                        styleLine(viewHolder.getBody(), 13, 0xFF9E9E9E);
+                    }
+
+                    private void styleLine(TextView line, int sizeSp, int color) {
+                        line.setTextSize(sizeSp);
+                        line.setTextColor(color);
+                        line.setMaxLines(1);
+                        line.setEllipsize(TextUtils.TruncateAt.END);
                     }
                 };
 

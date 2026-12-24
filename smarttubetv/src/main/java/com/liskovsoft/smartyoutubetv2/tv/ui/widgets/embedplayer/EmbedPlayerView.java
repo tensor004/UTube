@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer;
 
+import java.util.Map;
+import java.util.Collections;
 import android.content.Context;
 import android.util.AttributeSet;
 
@@ -144,6 +146,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     @Override
     public boolean isControlsShown() {
         return false;
+    }
+
+    @Override
+    public Map<Integer, CharSequence> getOverflowButtons() {
+        return Collections.emptyMap();
     }
 
     @Override

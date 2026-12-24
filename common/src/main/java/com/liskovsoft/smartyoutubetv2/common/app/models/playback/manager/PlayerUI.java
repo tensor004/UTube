@@ -6,6 +6,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegme
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
 
 import java.util.List;
+import java.util.Map;
 
 public interface PlayerUI {
     int BUTTON_OFF = 0;
@@ -29,6 +30,7 @@ public interface PlayerUI {
     int getButtonState(int buttonId);
     void setButtonState(int buttonId, int buttonState);
     void setChannelIcon(String iconUrl);
+    Map<Integer, CharSequence> getOverflowButtons();
     void setSeekPreviewTitle(String title);
     void setNextTitle(Video nextVideo);
     void showDebugInfo(boolean show);

@@ -1446,17 +1446,25 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         }
     }
 
+    // UTube: keep the sidebar visible while the content has focus
+    private boolean mHeadersPinned;
+
+    public void setHeadersPinned(boolean pinned) {
+        mHeadersPinned = pinned;
+    }
+
     private void setHeadersOnScreen(boolean onScreen) {
         MarginLayoutParams lp;
         View containerList;
         containerList = mHeadersSupportFragment.getView();
         lp = (MarginLayoutParams) containerList.getLayoutParams();
-        lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);
+        lp.setMarginStart(onScreen || mHeadersPinned ? 0 : -mContainerListMarginStart);
         containerList.setLayoutParams(lp);
     }
 
     void showHeaders(boolean show) {
         if (DEBUG) Log.v(TAG, "showHeaders " + show);
+        mHeadersSupportFragment.setKeepVisible(mHeadersPinned);
         mHeadersSupportFragment.setHeadersEnabled(show);
         setHeadersOnScreen(show);
         expandMainFragment(!show);
@@ -1464,7 +1472,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
     private void expandMainFragment(boolean expand) {
         MarginLayoutParams params = (MarginLayoutParams) mScaleFrameLayout.getLayoutParams();
-        params.setMarginStart(!expand ? mContainerListMarginStart : 0);
+        params.setMarginStart(!expand || mHeadersPinned ? mContainerListMarginStart : 0);
         mScaleFrameLayout.setLayoutParams(params);
         mMainFragmentAdapter.setExpand(expand);
 
@@ -1831,7 +1839,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         View searchOrbView = getTitleViewAdapter().getSearchAffordanceView();
         if (searchOrbView != null) {
             MarginLayoutParams lp = (MarginLayoutParams) searchOrbView.getLayoutParams();
-            lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);
+            lp.setMarginStart(onScreen || mHeadersPinned ? 0 : -mContainerListMarginStart);
             searchOrbView.setLayoutParams(lp);
         }
     }
