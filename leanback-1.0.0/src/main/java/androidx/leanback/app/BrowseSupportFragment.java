@@ -1145,7 +1145,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             // Make sure not changing focus when requestFocus() is called.
             if (mCanShowHeaders && mShowingHeaders) {
                 if (mHeadersSupportFragment != null && mHeadersSupportFragment.getView() != null
-                        && mHeadersSupportFragment.getView().requestFocus(
+                        && headersFocusTarget().requestFocus(
                                 direction, previouslyFocusedRect)) {
                     return true;
                 }
@@ -1467,6 +1467,12 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         mPinnedCollapsedWidth = collapsedWidth;
     }
 
+    // UTube: start on the section list, not on the account above it
+    private View headersFocusTarget() {
+        View list = mHeadersSupportFragment.getVerticalGridView();
+        return mHeadersPinned && list != null ? list : mHeadersSupportFragment.getView();
+    }
+
     private static boolean isInside(View view, View parent) {
         for (Object current = view; current instanceof View; current = ((View) current).getParent()) {
             if (current == parent) {
@@ -1701,7 +1707,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
         if (mCanShowHeaders && mShowingHeaders && mHeadersSupportFragment != null
                 && mHeadersSupportFragment.getView() != null) {
-            mHeadersSupportFragment.getView().requestFocus();
+            headersFocusTarget().requestFocus();
         } else if ((!mCanShowHeaders || !mShowingHeaders) && mMainFragment != null
                 && mMainFragment.getView() != null) {
             mMainFragment.getView().requestFocus();
