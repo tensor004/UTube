@@ -41,15 +41,14 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <TextView
+    <ImageView
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="28dp"
         android:layout_gravity="center_vertical"
         android:layout_marginStart="16dp"
-        android:text="UTube"
-        android:textColor="#FFFFFFFF"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        android:adjustViewBounds="true"
+        android:contentDescription="@string/app_name"
+        android:src="@drawable/utube_logo" />
 
     <FrameLayout android:layout_width="wrap_content"
                  android:layout_height="wrap_content"
