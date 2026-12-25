@@ -13,6 +13,8 @@
  */
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips;
 
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
+import android.content.Context;
 import android.graphics.PorterDuff;
 import android.graphics.Color;
 import android.text.TextUtils;
@@ -37,6 +39,9 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PaddingAction;
 public class ControlButtonPresenterSelector extends PresenterSelector {
     public static final String TAG_PLAY = "utube_play";
     public static final String TAG_TRANSPORT = "utube_transport";
+    public static final String TAG_PILL = "utube_pill";
+    public static final String TAG_GROUP_ACTIONS = "utube_group_actions";
+    public static final String TAG_GROUP_SETTINGS = "utube_group_settings";
     private final ControlButtonPresenter mPrimaryPresenter =
             new ControlButtonPresenter(com.liskovsoft.smartyoutubetv2.tv.R.layout.utube_control_button);
     private final ControlButtonPresenter mSecondaryPresenter =
@@ -79,6 +84,7 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
         TextView mLabel;
         View mFocusableView;
         boolean mIsAvatar;
+        String mPillText;
 
         public ActionViewHolder(View view) {
             super(view);
@@ -105,14 +111,65 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
             return holder;
         }
 
+        private static String getTag(Action action) {
+            long id = action.getId();
+
+            if (action instanceof PlaybackControlsRow.PlayPauseAction) {
+                return TAG_PLAY;
+            }
+            if (action instanceof PlaybackControlsRow.SkipPreviousAction || action instanceof PlaybackControlsRow.SkipNextAction) {
+                return TAG_TRANSPORT;
+            }
+            if (id == com.liskovsoft.smartyoutubetv2.common.R.id.action_info || id == com.liskovsoft.smartyoutubetv2.common.R.id.action_subscribe) {
+                return TAG_PILL;
+            }
+            if (id == com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_up || id == com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_down || id == com.liskovsoft.smartyoutubetv2.common.R.id.action_chat || id == com.liskovsoft.smartyoutubetv2.common.R.id.action_playlist_add) {
+                return TAG_GROUP_ACTIONS;
+            }
+            if (id == com.liskovsoft.smartyoutubetv2.common.R.id.lb_control_closed_captioning || id == com.liskovsoft.smartyoutubetv2.common.R.id.lb_control_high_quality) {
+                return TAG_GROUP_SETTINGS;
+            }
+            return null;
+        }
+
+        private static String getPillText(Context context, Action action) {
+            if (action.getId() == com.liskovsoft.smartyoutubetv2.common.R.id.action_info) {
+                return context.getString(com.liskovsoft.smartyoutubetv2.tv.R.string.utube_description);
+            }
+
+            boolean subscribed = action instanceof PlaybackControlsRow.MultiAction
+                    && ((PlaybackControlsRow.MultiAction) action).getIndex() == PlayerUI.BUTTON_ON;
+
+            return context.getString(subscribed ?
+                    com.liskovsoft.smartyoutubetv2.tv.R.string.utube_subscribed :
+                    com.liskovsoft.smartyoutubetv2.tv.R.string.utube_subscribe);
+        }
+
         private static void applyStyle(ActionViewHolder vh) {
-            boolean isPlay = TAG_PLAY.equals(vh.view.getTag());
+            Object tag = vh.view.getTag();
+            boolean isPlay = TAG_PLAY.equals(tag);
+            boolean isPill = TAG_PILL.equals(tag) && vh.mLabel != null;
+            boolean isGrouped = TAG_GROUP_ACTIONS.equals(tag) || TAG_GROUP_SETTINGS.equals(tag);
             boolean isFocused = vh.mFocusableView.hasFocus();
 
-            resize(vh.mFocusableView, isPlay ? 64 : 40);
-            resize(vh.mIcon, isPlay ? 34 : vh.mIsAvatar ? 40 : 30);
-            vh.mFocusableView.setBackgroundResource(isPlay ?
-                    com.liskovsoft.smartyoutubetv2.tv.R.drawable.utube_play_button :
+            vh.mIcon.setVisibility(isPill ? View.GONE : View.VISIBLE);
+            if (vh.mLabel != null) {
+                vh.mLabel.setTextColor(isPill && isFocused ? Color.BLACK : Color.WHITE);
+            }
+
+            if (isPill) {
+                float density = vh.view.getResources().getDisplayMetrics().density;
+                int width = Math.round(vh.mLabel.getPaint().measureText(vh.mPillText) + 32 * density);
+                resize(vh.mFocusableView, width, Math.round(36 * density));
+            } else {
+                resize(vh.mFocusableView, isPlay ? 64 : 36);
+                resize(vh.mIcon, isPlay ? 34 : vh.mIsAvatar ? 36 : 28);
+            }
+
+            vh.mFocusableView.setBackgroundResource(
+                    isPlay ? com.liskovsoft.smartyoutubetv2.tv.R.drawable.utube_play_button :
+                    isPill ? com.liskovsoft.smartyoutubetv2.tv.R.drawable.utube_button_pill :
+                    isGrouped ? com.liskovsoft.smartyoutubetv2.tv.R.drawable.utube_button_grouped :
                     com.liskovsoft.smartyoutubetv2.tv.R.drawable.utube_button);
 
             // Dark icon on a white circle. Channel avatar keeps its colors.
@@ -122,18 +179,22 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
                 vh.mIcon.clearColorFilter();
             }
 
-            float scale = isFocused ? 1.1f : 1f;
+            float scale = isFocused ? 1.08f : 1f;
             vh.view.setScaleX(scale);
             vh.view.setScaleY(scale);
         }
 
         private static void resize(View view, int dp) {
             int px = Math.round(dp * view.getResources().getDisplayMetrics().density);
+            resize(view, px, px);
+        }
+
+        private static void resize(View view, int width, int height) {
             ViewGroup.LayoutParams params = view.getLayoutParams();
 
-            if (params.width != px || params.height != px) {
-                params.width = px;
-                params.height = px;
+            if (params.width != width || params.height != height) {
+                params.width = width;
+                params.height = height;
                 view.setLayoutParams(params);
             }
         }
@@ -150,17 +211,17 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
             int padding = action instanceof PaddingAction ? Math.max(((PaddingAction) action).getPadding(), 0) : 0;
             vh.mIcon.setPadding(padding, padding, padding, padding);
             vh.mIsAvatar = padding > 0;
-            vh.view.setTag(action instanceof PlaybackControlsRow.PlayPauseAction ? TAG_PLAY :
-                    action instanceof PlaybackControlsRow.SkipPreviousAction || action instanceof PlaybackControlsRow.SkipNextAction ?
-                            TAG_TRANSPORT : null);
+            vh.view.setTag(getTag(action));
+            vh.mPillText = TAG_PILL.equals(vh.view.getTag()) ? getPillText(vh.view.getContext(), action) : null;
             applyStyle(vh);
             if (vh.mLabel != null) {
-                if (action.getIcon() == null) {
-                    vh.mLabel.setText(action.getLabel1());
+                if (vh.mPillText != null) {
+                    vh.mLabel.setText(vh.mPillText);
                 } else {
-                    vh.mLabel.setText(null);
+                    vh.mLabel.setText(action.getIcon() == null ? action.getLabel1() : null);
                 }
             }
+            applyStyle(vh);
             CharSequence contentDescription = TextUtils.isEmpty(action.getLabel2())
                     ? action.getLabel1() : action.getLabel2();
             if (!TextUtils.equals(vh.mFocusableView.getContentDescription(), contentDescription)) {

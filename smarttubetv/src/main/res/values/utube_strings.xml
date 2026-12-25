@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="utube_watch">\u25B6  Watch</string>
+    <string name="utube_search">Search</string>
+    <string name="utube_description">Description</string>
+    <string name="utube_subscribe">Subscribe</string>
+    <string name="utube_subscribed">Subscribed</string>
 </resources>

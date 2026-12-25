@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.playback.other;
 
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.NotificationsAction;
 import android.content.Context;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
@@ -119,6 +120,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         putAction(new ClosedCaptioningAction(context));
         putAction(new PlaylistAddAction(context));
         putAction(new SubscribeAction(context));
+        putAction(new NotificationsAction(context));
         putAction(new VideoInfoAction(context));
         putAction(new VideoSpeedAction(context));
         putAction(new VideoStatsAction(context));
@@ -148,6 +150,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         }
         if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE)) {
             adapter.add(mActions.get(R.id.action_subscribe));
+            adapter.add(mActions.get(R.id.action_notifications));
         }
         if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PREVIOUS)) {
             adapter.add(mSkipPreviousAction);

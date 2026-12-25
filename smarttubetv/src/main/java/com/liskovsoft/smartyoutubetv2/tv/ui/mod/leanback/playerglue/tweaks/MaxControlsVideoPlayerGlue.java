@@ -87,7 +87,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                         viewHolder.getBody().setLayoutParams(textParam);
 
                         // UTube: compact header
-                        styleLine(viewHolder.getTitle(), 20, Color.WHITE);
+                        styleLine(viewHolder.getTitle(), 26, Color.WHITE);
                         styleLine(viewHolder.getSubtitle(), 13, 0xFF9E9E9E);
                         styleLine(viewHolder.getBody(), 13, 0xFF9E9E9E);
                     }

@@ -589,6 +589,8 @@ public class PlayerUIController extends BasePlayerController {
             applyScreenOffTimeout(buttonState);
         } else if (buttonId == R.id.action_subscribe) {
             onSubscribe(buttonState);
+        } else if (buttonId == R.id.action_notifications) {
+            showNotificationsDialog();
         } else if (buttonId == R.id.action_sound_off) {
             applySoundOff(buttonState);
         } else if (buttonId == R.id.action_afr) {

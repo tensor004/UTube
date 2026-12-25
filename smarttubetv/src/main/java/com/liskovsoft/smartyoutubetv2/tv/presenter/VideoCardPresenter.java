@@ -1,5 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
+import android.view.ViewOutlineProvider;
+import android.graphics.Outline;
+import android.graphics.Color;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -84,7 +87,6 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.enableBadge(isBadgeEnabled());
         cardView.enableTitle(isTitleEnabled());
         cardView.enableContent(isContentEnabled());
-        cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
@@ -99,9 +101,25 @@ public class VideoCardPresenter extends LongClickPresenter {
         int backgroundColor = invert ? mSelectedBackgroundColor : mDefaultBackgroundColor;
         int textColor = invert ? mSelectedTextColor : mDefaultTextColor;
 
-        if (useOutline) {
-            view.setForeground(selected ? ContextCompat.getDrawable(view.getContext(), R.drawable.utube_card_focus) : null);
+        // UTube: rounded thumbnail, the focus ring goes around the picture only
+        View thumbnail = view.findViewById(R.id.main_image_wrapper);
+
+        if (useOutline && thumbnail != null) {
+            thumbnail.setForeground(selected ? ContextCompat.getDrawable(view.getContext(), R.drawable.utube_card_focus) : null);
+
+            if (!thumbnail.getClipToOutline()) {
+                float radius = 12 * view.getResources().getDisplayMetrics().density;
+                thumbnail.setOutlineProvider(new ViewOutlineProvider() {
+                    @Override
+                    public void getOutline(View outlined, Outline outline) {
+                        outline.setRoundRect(0, 0, outlined.getWidth(), outlined.getHeight(), radius);
+                    }
+                });
+                thumbnail.setClipToOutline(true);
+            }
         }
+
+        view.setBackgroundColor(Color.TRANSPARENT);
 
         // Both background colors should be set because the view's
         // background is temporarily visible during animations.
@@ -110,7 +128,7 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         View infoField = view.findViewById(R.id.info_field);
         if (infoField != null) {
-            infoField.setBackgroundColor(backgroundColor);
+            infoField.setBackgroundColor(invert ? backgroundColor : Color.TRANSPARENT);
         }
 
         TextView titleText = view.findViewById(R.id.title_text);
@@ -133,7 +151,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         Context context = cardView.getContext();
 
         cardView.setTitleText(video.getTitle());
-        cardView.setContentText(video.getSecondTitle());
+        cardView.setContentText(formatContent(video));
         // Count progress that very close to zero. E.g. when user closed video immediately.
         cardView.setProgress(video.percentWatched > 0 && video.percentWatched < 1 ? 1 : Math.round(video.percentWatched));
         cardView.setBadgeText(
@@ -192,6 +210,10 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         // Cleanup Glide resources. https://chatgpt.com/share/682120c5-e428-8010-b848-371b2dec0cd5
         Glide.with(cardView.getContext().getApplicationContext()).clear(cardView.getMainImageView());
+    }
+
+    protected CharSequence formatContent(Video video) {
+        return video.getSecondTitle();
     }
 
     private void updateDimensions(Context context) {

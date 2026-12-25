@@ -88,6 +88,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
             label.setVisibility(sExpanded ? View.VISIBLE : View.GONE);
         }
         rootView.setContentDescription(headerItem.getName());
+        applyStyle(rootView, mIconUrl != null);
     }
 
     /**
@@ -97,10 +98,12 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         sExpanded = expanded;
 
         for (int i = 0; list != null && i < list.getChildCount(); i++) {
-            View label = list.getChildAt(i).findViewById(R.id.header_label);
+            View row = list.getChildAt(i);
+            View label = row.findViewById(R.id.header_label);
 
             if (label != null) {
                 label.setVisibility(expanded ? View.VISIBLE : View.GONE);
+                applyStyle(row, false);
             }
         }
     }
@@ -114,17 +117,27 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     // mUnselectAlpha, and also assumes the xml inflation will return a RowHeaderView.
     @Override
     protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
-        holder.view.setAlpha(mUnselectedAlpha + holder.getSelectLevel() *
-                (1.0f - mUnselectedAlpha));
+        // UTube: white pill on the selected section while the sidebar is open
+        holder.view.setTag(R.id.header_icon, holder.getSelectLevel());
+        applyStyle(holder.view, mIconUrl != null);
+    }
 
-        // UTube: the selected section gets a white circle
-        ImageView icon = holder.view.findViewById(R.id.header_icon);
+    private static void applyStyle(View view, boolean isAvatar) {
+        Object level = view.getTag(R.id.header_icon);
+        boolean selected = level instanceof Float && (Float) level > 0.5f;
+        boolean pill = selected && sExpanded;
+        ImageView icon = view.findViewById(R.id.header_icon);
+        TextView label = view.findViewById(R.id.header_label);
+
+        view.setBackgroundResource(pill ? R.drawable.utube_pill_row : 0);
+        view.setAlpha(selected || sExpanded ? 1f : 0.6f);
+
+        if (label != null) {
+            label.setTextColor(pill ? Color.BLACK : Color.WHITE);
+        }
 
         if (icon != null) {
-            boolean selected = holder.getSelectLevel() > 0.5f;
-            icon.setBackgroundResource(selected ? R.drawable.utube_circle : 0);
-
-            if (selected && mIconUrl == null) {
+            if (pill && !isAvatar) {
                 icon.setColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN);
             } else {
                 icon.clearColorFilter();

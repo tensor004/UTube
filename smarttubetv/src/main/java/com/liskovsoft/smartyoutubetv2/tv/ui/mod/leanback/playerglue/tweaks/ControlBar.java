@@ -13,6 +13,9 @@
  */
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks;
 
+import android.graphics.RectF;
+import android.graphics.Paint;
+import android.graphics.Canvas;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector;
 import android.content.Context;
 import android.graphics.Rect;
@@ -30,6 +33,8 @@ class ControlBar extends LinearLayout {
         public void onChildFocusedListener(View child, View focused);
     }
 
+    private final Paint mGroupPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF mGroupRect = new RectF();
     private int mChildMarginFromCenter;
     private OnChildFocusedListener mOnChildFocusedListener;
     // Can't set to static. Because we have two control bars.
@@ -43,11 +48,13 @@ class ControlBar extends LinearLayout {
     public ControlBar(Context context, AttributeSet attrs) {
         super(context, attrs);
         resetFocus(); // MOD: reset global focus index
+        mGroupPaint.setColor(0x33FFFFFF);
     }
 
     public ControlBar(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
         resetFocus(); // MOD: reset global focus index
+        mGroupPaint.setColor(0x33FFFFFF);
     }
 
     void setDefaultFocusToMiddle(boolean defaultFocusToMiddle) {
@@ -206,11 +213,29 @@ class ControlBar extends LinearLayout {
         return ControlButtonPresenterSelector.TAG_TRANSPORT.equals(getChildAt(index).getTag());
     }
 
+    private int gapBefore(int index, int gap) {
+        String group = groupOf(index);
+
+        // Buttons of one group touch, groups are apart
+        if (group != null && group.equals(groupOf(index - 1))) {
+            return 0;
+        }
+
+        return group != null || groupOf(index - 1) != null ? dp(10) : gap;
+    }
+
+    private String groupOf(int index) {
+        Object tag = index >= 0 && index < getChildCount() ? getChildAt(index).getTag() : null;
+
+        return ControlButtonPresenterSelector.TAG_GROUP_ACTIONS.equals(tag)
+                || ControlButtonPresenterSelector.TAG_GROUP_SETTINGS.equals(tag) ? (String) tag : null;
+    }
+
     private int groupWidth(int from, int to, int gap) {
         int width = 0;
 
         for (int i = from; i <= to; i++) {
-            width += getChildAt(i).getMeasuredWidth() + (i > from ? gap : 0);
+            width += getChildAt(i).getMeasuredWidth() + (i > from ? gapBefore(i, gap) : 0);
         }
 
         return width;
@@ -219,10 +244,41 @@ class ControlBar extends LinearLayout {
     private void layoutGroup(int from, int to, int x, int gap) {
         for (int i = from; i <= to; i++) {
             View child = getChildAt(i);
+            x += i > from ? gapBefore(i, gap) : 0;
             int top = (getMeasuredHeight() - child.getMeasuredHeight()) / 2;
             child.layout(x, top, x + child.getMeasuredWidth(), top + child.getMeasuredHeight());
-            x += child.getMeasuredWidth() + gap;
+            x += child.getMeasuredWidth();
         }
+    }
+
+    /**
+     * UTube: a shared translucent background behind each group
+     */
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        int first = -1;
+
+        for (int i = 0; i < getChildCount(); i++) {
+            String group = groupOf(i);
+
+            if (group == null) {
+                continue;
+            }
+
+            if (!group.equals(groupOf(i - 1))) {
+                first = i;
+            }
+
+            if (!group.equals(groupOf(i + 1))) {
+                float half = dp(20);
+                float middle = getHeight() / 2f;
+                mGroupRect.set(getChildAt(first).getLeft() - dp(2), middle - half,
+                        getChildAt(i).getRight() + dp(2), middle + half);
+                canvas.drawRoundRect(mGroupRect, half, half, mGroupPaint);
+            }
+        }
+
+        super.dispatchDraw(canvas);
     }
 
     private int dp(int value) {

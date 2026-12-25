@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/browse_headers_root"
+    android:transitionGroup="true"
+    android:layout_width="72dp"
+    android:layout_height="match_parent"
+    android:elevation="@dimen/lb_browse_headers_z">
+
+    <LinearLayout
+        android:id="@+id/utube_sidebar_top"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="22dp"
+        android:paddingStart="16dp">
+
+        <LinearLayout
+            android:id="@+id/utube_account"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:focusable="true"
+            android:background="@drawable/utube_side_item">
+            <ImageView
+                android:id="@+id/utube_account_icon"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:src="@drawable/browse_title_account"
+                android:contentDescription="@string/settings_accounts" />
+            <TextView
+                android:id="@+id/utube_account_name"
+                android:layout_width="150dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:duplicateParentState="true"
+                android:textColor="@color/utube_row_text"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/utube_side_search"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginTop="10dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:focusable="true"
+            android:background="@drawable/utube_side_item">
+            <ImageView
+                android:id="@+id/utube_side_search_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/utube_ic_search"
+                android:contentDescription="@string/utube_search" />
+            <TextView
+                android:id="@+id/utube_side_search_label"
+                android:layout_width="150dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="@string/utube_search"
+                android:duplicateParentState="true"
+                android:textColor="@color/utube_row_text"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <androidx.leanback.widget.VerticalGridView
+        android:id="@+id/browse_headers"
+        android:layout_width="72dp"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/utube_sidebar_top"
+        android:layout_marginTop="4dp"
+        style="?attr/headersVerticalGridStyle"
+        android:paddingStart="16dp"
+        android:paddingTop="0dp"
+        android:paddingBottom="12dp" />
+
+    <View
+        android:id="@+id/fade_out_edge"
+        android:layout_alignParentEnd="true"
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:background="@drawable/lb_headers_right_fading" />
+</RelativeLayout>

@@ -1086,6 +1086,15 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             }
             if (DEBUG) Log.v(TAG, "onFocusSearch focused " + focused + " + direction " + direction);
 
+            // UTube: move between the sidebar's own items (account, search, sections)
+            if (mHeadersPinned && (direction == View.FOCUS_UP || direction == View.FOCUS_DOWN)
+                    && mHeadersSupportFragment != null && mHeadersSupportFragment.getView() instanceof ViewGroup
+                    && isInside(focused, mHeadersSupportFragment.getView())) {
+                View next = android.view.FocusFinder.getInstance().findNextFocus(
+                        (ViewGroup) mHeadersSupportFragment.getView(), focused, direction);
+                return next != null ? next : focused;
+            }
+
             if (getTitleView() != null && focused != getTitleView()
                     && direction == View.FOCUS_UP) {
                 return getTitleView();
@@ -1448,9 +1457,23 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
     // UTube: keep the sidebar visible while the content has focus
     private boolean mHeadersPinned;
+    private int mPinnedCollapsedWidth;
 
-    public void setHeadersPinned(boolean pinned) {
-        mHeadersPinned = pinned;
+    /**
+     * @param collapsedWidth space taken by the sidebar while the content has focus
+     */
+    public void setHeadersPinned(int collapsedWidth) {
+        mHeadersPinned = true;
+        mPinnedCollapsedWidth = collapsedWidth;
+    }
+
+    private static boolean isInside(View view, View parent) {
+        for (Object current = view; current instanceof View; current = ((View) current).getParent()) {
+            if (current == parent) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void setHeadersOnScreen(boolean onScreen) {
@@ -1472,7 +1495,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
     private void expandMainFragment(boolean expand) {
         MarginLayoutParams params = (MarginLayoutParams) mScaleFrameLayout.getLayoutParams();
-        params.setMarginStart(!expand || mHeadersPinned ? mContainerListMarginStart : 0);
+        params.setMarginStart(!expand ? mContainerListMarginStart : mHeadersPinned ? mPinnedCollapsedWidth : 0);
         mScaleFrameLayout.setLayoutParams(params);
         mMainFragmentAdapter.setExpand(expand);
 
@@ -1671,7 +1694,9 @@ public class BrowseSupportFragment extends BaseSupportFragment {
     @Override
     public void onStart() {
         super.onStart();
-        mHeadersSupportFragment.setAlignment(mContainerListAlignTop);
+        if (!mHeadersPinned) {
+            mHeadersSupportFragment.setAlignment(mContainerListAlignTop);
+        }
         setMainFragmentAlignment();
 
         if (mCanShowHeaders && mShowingHeaders && mHeadersSupportFragment != null

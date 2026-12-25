@@ -1,5 +1,15 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AccountSelectionPresenter;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
+import com.bumptech.glide.Glide;
+import android.widget.TextView;
+import android.widget.ImageView;
+import android.graphics.PorterDuff;
+import android.graphics.Color;
 import android.view.ViewGroup.MarginLayoutParams;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
@@ -46,7 +56,7 @@ import java.util.Map;
 /*
  * Main class to show BrowseFragment with header and rows of videos
  */
-public class BrowseFragment extends BrowseSupportFragment implements BrowseView {
+public class BrowseFragment extends BrowseSupportFragment implements BrowseView, MediaServiceManager.AccountChangeListener {
     private static final String TAG = BrowseFragment.class.getSimpleName();
     private ArrayObjectAdapter mSectionRowAdapter;
     private BrowsePresenter mBrowsePresenter;
@@ -163,16 +173,77 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             }
         });
 
-        View title = getTitleView();
-
-        if (title != null && title.getLayoutParams() instanceof MarginLayoutParams) {
-            MarginLayoutParams params = (MarginLayoutParams) title.getLayoutParams();
-            params.setMarginStart(dp(72));
-            title.setLayoutParams(params);
-        }
+        setupSidebarItems();
 
         if (getView() != null) {
             getView().post(() -> expandSidebar(isShowingHeaders()));
+        }
+    }
+
+    /**
+     * Account and search at the top of the sidebar
+     */
+    private void setupSidebarItems() {
+        View root = getHeadersSupportFragment() != null ? getHeadersSupportFragment().getView() : null;
+
+        if (root == null) {
+            return;
+        }
+
+        View account = root.findViewById(R.id.utube_account);
+        View search = root.findViewById(R.id.utube_side_search);
+        ImageView searchIcon = root.findViewById(R.id.utube_side_search_icon);
+
+        account.setOnClickListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
+        account.setOnLongClickListener(v -> {
+            AccountSettingsPresenter.instance(getContext()).show();
+            return true;
+        });
+        search.setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
+        search.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus) {
+                searchIcon.setColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN);
+            } else {
+                searchIcon.clearColorFilter();
+            }
+        });
+
+        MediaServiceManager.instance().addAccountListener(this);
+        updateAccount();
+        // The account may be restored a bit later
+        mHandler.postDelayed(this::updateAccount, 2_000);
+    }
+
+    @Override
+    public void onAccountChanged(Account account) {
+        mHandler.post(this::updateAccount);
+    }
+
+    private void updateAccount() {
+        View root = getHeadersSupportFragment() != null ? getHeadersSupportFragment().getView() : null;
+
+        if (root == null || !Utils.checkActivity(getActivity())) {
+            return;
+        }
+
+        ImageView icon = root.findViewById(R.id.utube_account_icon);
+        TextView name = root.findViewById(R.id.utube_account_name);
+        Account account = MediaServiceManager.instance().getSelectedAccount();
+
+        if (account == null) {
+            name.setText(R.string.dialog_account_none);
+            icon.setImageResource(R.drawable.browse_title_account);
+            return;
+        }
+
+        name.setText(account.getName() != null ? account.getName() : account.getEmail());
+
+        if (account.getAvatarImageUrl() != null) {
+            Glide.with(this)
+                    .load(account.getAvatarImageUrl())
+                    .apply(ViewUtil.glideOptions())
+                    .circleCrop()
+                    .into(icon);
         }
     }
 
@@ -185,15 +256,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         View root = headers.getView();
         View list = headers.getVerticalGridView();
-        int width = dp(expand ? 230 : 72);
-
-        View fade = root.findViewById(R.id.fade_out_edge);
-
-        if (fade != null) {
-            fade.setVisibility(View.GONE);
-        }
-
-        root.setPadding(0, 0, 0, 0);
+        int width = dp(expand ? 250 : 72);
 
         for (View view : new View[] {root, list}) {
             ViewGroup.LayoutParams params = view.getLayoutParams();
@@ -201,7 +264,18 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             view.setLayoutParams(params);
         }
 
+        root.findViewById(R.id.utube_account_name).setVisibility(expand ? View.VISIBLE : View.GONE);
+        root.findViewById(R.id.utube_side_search_label).setVisibility(expand ? View.VISIBLE : View.GONE);
         IconHeaderItemPresenter.setExpanded(expand, headers.getVerticalGridView());
+
+        // The top bar moves with the content
+        View title = getTitleView();
+
+        if (title != null && title.getLayoutParams() instanceof MarginLayoutParams) {
+            MarginLayoutParams params = (MarginLayoutParams) title.getLayoutParams();
+            params.setMarginStart(dp(expand ? 250 : 72));
+            title.setLayoutParams(params);
+        }
     }
 
     private int dp(int value) {
@@ -243,7 +317,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             return;
         }
 
-        setHeadersPinned(true);
+        setHeadersPinned(Math.round(72 * getResources().getDisplayMetrics().density));
         setHeadersState(HEADERS_ENABLED);
         setHeadersTransitionOnBackEnabled(true);
 

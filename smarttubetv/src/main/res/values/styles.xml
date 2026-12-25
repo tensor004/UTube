@@ -48,8 +48,8 @@
     </style>
     <style name="App.Theme.Leanback.Browse" parent="Theme.Leanback.Browse">
         <!-- UTube: slim sidebar -->
-        <item name="browseRowsMarginStart">72dp</item>
-        <item name="browseRowsMarginTop">76dp</item>
+        <item name="browseRowsMarginStart">250dp</item>
+        <item name="browseRowsMarginTop">80dp</item>
         <item name="browsePaddingStart">20dp</item>
         <item name="android:windowBackground">@color/shelf_background_dark</item>
         <item name="brandColor">@color/fastlane_background_dark</item>
@@ -110,8 +110,8 @@
 
     <!--  Color scheme: Dark Grey  -->
     <style name="App.Theme.DarkGrey.Player" parent="App.Theme.Leanback.Player">
-        <item name="playbackProgressPrimaryColor">@color/red</item>
-        <item name="playbackProgressSecondaryColor">@color/light_red</item>
+        <item name="playbackProgressPrimaryColor">@color/white</item>
+        <item name="playbackProgressSecondaryColor">#66FFFFFF</item>
         <item name="playbackControlsIconHighlightColor">@color/red</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Dark</item>
         <item name="shelfBackground">@color/scheme_grey_shelf_background_dark</item>

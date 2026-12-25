@@ -1,5 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse;
 
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
+import android.widget.ImageView;
+import android.graphics.PorterDuff;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Color;
@@ -124,7 +127,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     @Override
     protected boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
         // Gives focus to the SearchOrb first....if not...default to normal descendant focus search
-        return getSearchAffordanceView().requestFocus() || super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
+        View searchBar = findViewById(R.id.utube_search_bar);
+        return (searchBar != null && searchBar.requestFocus()) || super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
     }
 
     @Override
@@ -151,6 +155,9 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         if (mIsSearchOrbEnabled) {
             mSearchOrbView.setVisibility(View.GONE);
         }
+
+        findViewById(R.id.utube_mic).setVisibility(mSearchVisibility);
+        findViewById(R.id.utube_search_bar).setVisibility(mSearchVisibility);
 
         if (mIsAccountViewEnabled) {
             mAccountView.setVisibility(mSearchVisibility);
@@ -194,6 +201,17 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         mSearchOrbView = findViewById(R.id.title_orb);
 
+        ImageView mic = findViewById(R.id.utube_mic);
+        mic.setOnClickListener(v -> SearchPresenter.instance(getContext()).startVoice());
+        mic.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus) {
+                mic.setColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN);
+            } else {
+                mic.clearColorFilter();
+            }
+        });
+        findViewById(R.id.utube_search_bar).setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
+
         mAccountView = findViewById(R.id.account_orb);
         mAccountView.setOnOrbClickedListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
         mAccountView.setOnOrbLongClickedListener(v -> {
@@ -227,7 +245,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         MainUIData mainUIData = MainUIData.instance(getContext());
 
         mIsSearchOrbEnabled = !mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH);
-        mIsAccountViewEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS);
+        mIsAccountViewEnabled = false; // UTube: the account is in the sidebar
         mIsLanguageViewEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE);
         mIsGlobalClockEnabled = GeneralData.instance(getContext()).isGlobalClockEnabled();
 

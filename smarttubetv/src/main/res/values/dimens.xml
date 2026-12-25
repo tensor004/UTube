@@ -134,4 +134,7 @@
     <dimen name="tooltip_vertical_padding_mod">6.5dp</dimen>
     <dimen name="tooltip_y_offset_non_touch_mod">0dp</dimen>
     <dimen name="tooltip_y_offset_touch_mod">16dp</dimen>
+    <!-- UTube: player controls position -->
+    <dimen name="lb_playback_controls_padding_bottom">120dp</dimen>
+    <dimen name="lb_playback_other_rows_center_to_bottom">308dp</dimen>
 </resources>
