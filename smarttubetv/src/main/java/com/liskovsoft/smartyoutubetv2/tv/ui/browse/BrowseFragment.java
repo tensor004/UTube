@@ -275,6 +275,13 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
             MarginLayoutParams params = (MarginLayoutParams) title.getLayoutParams();
             params.setMarginStart(dp(expand ? 250 : 72));
             title.setLayoutParams(params);
+
+            // No room for the background video title while the sidebar is open
+            View pipTitle = title.findViewById(R.id.pip_title);
+
+            if (pipTitle != null) {
+                pipTitle.setAlpha(expand ? 0 : 1);
+            }
         }
     }
 
