@@ -12,6 +12,7 @@ shot() {
 }
 crashes() {
   echo "CRASH_BEGIN $1"
+  adb shell dumpsys activity activities | grep -m3 -i ResumedActivity
   adb logcat -b crash -d | tail -80
   adb logcat -d | grep -E "FATAL|AndroidRuntime" | tail -60
   echo "CRASH_END $1"
