@@ -29,9 +29,11 @@
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:src="@drawable/browse_title_account"
+                android:tint="#FFFFFFFF"
                 android:contentDescription="@string/settings_accounts" />
             <TextView
                 android:id="@+id/utube_account_name"
+                android:text="@string/dialog_account_none"
                 android:layout_width="150dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"

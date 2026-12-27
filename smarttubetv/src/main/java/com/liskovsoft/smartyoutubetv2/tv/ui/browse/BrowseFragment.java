@@ -230,7 +230,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
         TextView name = root.findViewById(R.id.utube_account_name);
         Account account = MediaServiceManager.instance().getSelectedAccount();
 
-        if (account == null) {
+        // Signed out can also be an account without any name
+        if (account == null || (account.getName() == null && account.getEmail() == null)) {
             name.setText(R.string.dialog_account_none);
             icon.setImageResource(R.drawable.browse_title_account);
             icon.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN); // dark picture on a dark sidebar
