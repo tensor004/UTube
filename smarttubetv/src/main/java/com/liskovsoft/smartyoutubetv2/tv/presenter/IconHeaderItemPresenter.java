@@ -49,6 +49,8 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
 
         View view = inflater.inflate(R.layout.icon_header_item, null);
         view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
+        // UTube: inflated without a parent, so the height from the layout is ignored
+        view.setMinimumHeight(Math.round(30 * viewGroup.getResources().getDisplayMetrics().density));
 
         return new ViewHolder(view);
     }

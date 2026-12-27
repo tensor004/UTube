@@ -116,7 +116,7 @@ public class LargeVideoCardPresenter extends VideoCardPresenter {
         List<String> parts = split(text);
 
         if (parts.size() < 2) {
-            return text;
+            return parts.isEmpty() ? text : parts.get(0);
         }
 
         StringBuilder result = new StringBuilder(parts.get(0)).append('\n');
@@ -140,7 +140,8 @@ public class LargeVideoCardPresenter extends VideoCardPresenter {
 
         if (text != null) {
             for (String part : text.toString().split(SEPARATORS)) {
-                if (!part.trim().isEmpty()) {
+                // Skip channel handles, they only repeat the name
+                if (!part.trim().isEmpty() && !part.trim().startsWith("@")) {
                     result.add(part.trim());
                 }
             }
