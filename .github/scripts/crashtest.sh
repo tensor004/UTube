@@ -1,0 +1,29 @@
+#!/bin/bash
+# Runs on the emulator: open the app and a video, print crashes and screenshots to the log
+APK=$(ls smarttubetv/build/outputs/apk/stfdroid/release/*x86.apk | head -1)
+adb install -g "$APK" || exit 1
+PKG=$(adb shell pm list packages | tr -d '\r' | grep -i smarttube | head -1 | cut -d: -f2)
+echo "package $PKG"
+
+shot() {
+  adb exec-out screencap -p > "$1.png"
+  convert "$1.png" -resize 960x540 -quality 55 "$1.jpg"
+  echo "SHOT_BEGIN $1"; base64 -w 200 "$1.jpg"; echo "SHOT_END $1"
+}
+crashes() {
+  echo "CRASH_BEGIN $1"
+  adb logcat -b crash -d | tail -80
+  adb logcat -d | grep -E "FATAL|AndroidRuntime" | tail -60
+  echo "CRASH_END $1"
+}
+
+adb logcat -c; adb logcat -b crash -c
+adb shell monkey -p "$PKG" -c android.intent.category.LEANBACK_LAUNCHER 1
+sleep 45
+shot home; crashes home
+adb logcat -c; adb logcat -b crash -c
+adb shell am start -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=aqz-KE-bpKQ" "$PKG"
+sleep 40
+shot video
+adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 3
+shot controls; crashes video
