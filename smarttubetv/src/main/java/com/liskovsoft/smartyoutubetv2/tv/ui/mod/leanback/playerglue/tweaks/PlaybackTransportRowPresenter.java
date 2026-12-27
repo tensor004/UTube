@@ -1020,7 +1020,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         TypedValue outValue = new TypedValue();
         if (context.getTheme()
                 .resolveAttribute(R.attr.playbackProgressPrimaryColor, outValue, true)) {
-            return context.getResources().getColor(outValue.resourceId);
+            return outValue.data; // works for colour resources and literal colours
         }
         return context.getResources().getColor(R.color.lb_playback_progress_color_no_theme);
     }
@@ -1029,7 +1029,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         TypedValue outValue = new TypedValue();
         if (context.getTheme()
                 .resolveAttribute(R.attr.playbackProgressSecondaryColor, outValue, true)) {
-            return context.getResources().getColor(outValue.resourceId);
+            return outValue.data; // works for colour resources and literal colours
         }
         return context.getResources().getColor(
                 R.color.lb_playback_progress_secondary_color_no_theme);
