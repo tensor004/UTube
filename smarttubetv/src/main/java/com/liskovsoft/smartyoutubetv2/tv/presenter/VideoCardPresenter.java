@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 import android.view.ViewOutlineProvider;
 import android.graphics.Outline;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -87,11 +88,25 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.enableBadge(isBadgeEnabled());
         cardView.enableTitle(isTitleEnabled());
         cardView.enableContent(isContentEnabled());
+        setFonts(cardView);
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
         updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
+    }
+
+    private static void setFonts(View cardView) {
+        TextView title = cardView.findViewById(R.id.title_text);
+        TextView content = cardView.findViewById(R.id.content_text);
+
+        if (title != null) {
+            title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        }
+
+        if (content != null) {
+            content.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        }
     }
 
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {

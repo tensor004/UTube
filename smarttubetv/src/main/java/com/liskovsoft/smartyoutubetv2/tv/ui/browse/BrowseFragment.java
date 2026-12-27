@@ -240,7 +240,10 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
 
         name.setText(account.getName() != null ? account.getName() : account.getEmail());
 
-        if (account.getAvatarImageUrl() != null) {
+        if (account.getAvatarImageUrl() == null) {
+            icon.setImageResource(R.drawable.browse_title_account);
+            icon.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
+        } else {
             icon.clearColorFilter();
             Glide.with(this)
                     .load(account.getAvatarImageUrl())
@@ -270,6 +273,17 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
         root.findViewById(R.id.utube_account_name).setVisibility(expand ? View.VISIBLE : View.GONE);
         root.findViewById(R.id.utube_side_search_label).setVisibility(expand ? View.VISIBLE : View.GONE);
         IconHeaderItemPresenter.setExpanded(expand, headers.getVerticalGridView());
+
+        // Scroll the sections only when needed, so Home doesn't disappear above the list
+        androidx.leanback.widget.VerticalGridView grid = headers.getVerticalGridView();
+        grid.setVerticalSpacing(dp(2));
+        grid.setWindowAlignment(androidx.leanback.widget.VerticalGridView.WINDOW_ALIGN_BOTH_EDGE);
+        grid.setWindowAlignmentOffset(0);
+        grid.setWindowAlignmentOffsetPercent(50);
+        grid.setItemAlignmentOffsetPercent(50);
+
+        // The account may have changed or loaded late
+        updateAccount();
 
         // The top bar moves with the content
         View title = getTitleView();

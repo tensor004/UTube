@@ -1,19 +1,28 @@
 package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
 import android.content.Context;
-import android.text.TextUtils;
 import android.util.Pair;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
+
+import androidx.leanback.widget.Presenter;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.misc.VideoInfoLoader;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageCardView;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * UTube: big thumbnail with the title, the channel and the views on their own lines
  */
 public class LargeVideoCardPresenter extends VideoCardPresenter {
+    private static final String SEPARATORS = "\\s*[\u2022\u00B7]\\s*|[\\s\u00A0]{2,}|\n";
     private final int mWidthDp;
     private final int mHeightDp;
 
@@ -26,12 +35,57 @@ public class LargeVideoCardPresenter extends VideoCardPresenter {
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
         ViewHolder holder = super.onCreateViewHolder(parent);
         View info = holder.view.findViewById(R.id.info_field);
+        TextView title = holder.view.findViewById(R.id.title_text);
+        TextView content = holder.view.findViewById(R.id.content_text);
 
         if (info != null) {
-            info.getLayoutParams().height = toPx(parent.getContext(), 84);
+            info.getLayoutParams().height = toPx(parent.getContext(), 90);
+        }
+
+        // Channel and views follow the title directly, without a gap
+        if (title != null && content != null && content.getLayoutParams() instanceof RelativeLayout.LayoutParams) {
+            title.setMinLines(1);
+            title.setMaxLines(2);
+            title.setTextSize(14);
+
+            RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams) content.getLayoutParams();
+            params.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM, 0);
+            params.addRule(RelativeLayout.BELOW, R.id.title_text);
+            params.topMargin = toPx(parent.getContext(), 2);
+            params.bottomMargin = 0;
+            content.setLayoutParams(params);
+            content.setMinLines(1);
+            content.setMaxLines(2);
+            content.setTextSize(12);
         }
 
         return holder;
+    }
+
+    @Override
+    public void onBindViewHolder(Presenter.ViewHolder viewHolder, Object item) {
+        super.onBindViewHolder(viewHolder, item);
+
+        Video video = (Video) item;
+        ComplexImageCardView cardView = (ComplexImageCardView) viewHolder.view;
+        cardView.setTag(R.id.content_text, video.videoId);
+
+        if (video.videoId == null || video.isLive || video.isUpcoming || split(video.getSecondTitle()).size() > 1) {
+            return;
+        }
+
+        VideoInfoLoader.load(video.videoId, info -> {
+            // The card may already show another video
+            if (video.videoId.equals(cardView.getTag(R.id.content_text)) && split(info).size() > 1) {
+                cardView.setContentText(format(info));
+            }
+        });
+    }
+
+    @Override
+    public void onUnbindViewHolder(Presenter.ViewHolder viewHolder) {
+        viewHolder.view.setTag(R.id.content_text, null);
+        super.onUnbindViewHolder(viewHolder);
     }
 
     @Override
@@ -52,21 +106,47 @@ public class LargeVideoCardPresenter extends VideoCardPresenter {
 
     @Override
     protected CharSequence formatContent(Video video) {
-        CharSequence text = video.getSecondTitle();
+        return format(video.getSecondTitle());
+    }
 
-        if (text == null) {
-            return null;
-        }
+    /**
+     * First line: channel. Second line: views and date.
+     */
+    private static CharSequence format(CharSequence text) {
+        List<String> parts = split(text);
 
-        int split = TextUtils.indexOf(text, Video.TERTIARY_TEXT_DELIM);
-
-        if (split <= 0) {
+        if (parts.size() < 2) {
             return text;
         }
 
-        return TextUtils.concat(
-                text.toString().substring(0, split).trim(), "\n",
-                text.toString().substring(split + Video.TERTIARY_TEXT_DELIM.length()).trim());
+        StringBuilder result = new StringBuilder(parts.get(0)).append('\n');
+
+        // Source order is date, views. Show views first.
+        boolean dateFirst = parts.size() == 3 && parts.get(1).contains("ago");
+
+        if (dateFirst) {
+            result.append(parts.get(2)).append(" \u2022 ").append(parts.get(1));
+        } else {
+            for (int i = 1; i < parts.size(); i++) {
+                result.append(i > 1 ? " \u2022 " : "").append(parts.get(i));
+            }
+        }
+
+        return result;
+    }
+
+    private static List<String> split(CharSequence text) {
+        List<String> result = new ArrayList<>();
+
+        if (text != null) {
+            for (String part : text.toString().split(SEPARATORS)) {
+                if (!part.trim().isEmpty()) {
+                    result.add(part.trim());
+                }
+            }
+        }
+
+        return result;
     }
 
     private static int toPx(Context context, int dp) {
