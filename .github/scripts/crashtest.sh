@@ -22,9 +22,14 @@ adb logcat -c; adb logcat -b crash -c
 adb shell monkey -p "$PKG" -c android.intent.category.LEANBACK_LAUNCHER 1
 sleep 45
 shot home; crashes home
+adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 3; shot row2
+adb shell input keyevent KEYCODE_DPAD_LEFT; sleep 3; shot sidebar
 adb logcat -c; adb logcat -b crash -c
 adb shell am start -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=aqz-KE-bpKQ" "$PKG"
 sleep 40
 shot video
 adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 3
-shot controls; crashes video
+shot controls
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell input keyevent KEYCODE_DPAD_RIGHT; done
+sleep 1; shot gear
+adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 4; shot settings; crashes video

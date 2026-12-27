@@ -233,12 +233,14 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
         if (account == null) {
             name.setText(R.string.dialog_account_none);
             icon.setImageResource(R.drawable.browse_title_account);
+            icon.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN); // dark picture on a dark sidebar
             return;
         }
 
         name.setText(account.getName() != null ? account.getName() : account.getEmail());
 
         if (account.getAvatarImageUrl() != null) {
+            icon.clearColorFilter();
             Glide.with(this)
                     .load(account.getAvatarImageUrl())
                     .apply(ViewUtil.glideOptions())
