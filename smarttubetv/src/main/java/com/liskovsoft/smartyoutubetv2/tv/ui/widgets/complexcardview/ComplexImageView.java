@@ -109,7 +109,13 @@ public class ComplexImageView extends RelativeLayout {
             return;
         }
 
-        mBadgeText.setBackgroundColor(color);
+        // UTube: keep the rounded shape, black is slightly see-through
+        android.graphics.drawable.Drawable background = mBadgeText.getBackground().mutate();
+
+        if (background instanceof android.graphics.drawable.GradientDrawable) {
+            ((android.graphics.drawable.GradientDrawable) background)
+                    .setColor(color == android.graphics.Color.BLACK ? 0xD9000000 : color);
+        }
     }
 
     /**

@@ -276,7 +276,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
 
         // Scroll the sections only when needed, so Home doesn't disappear above the list
         androidx.leanback.widget.VerticalGridView grid = headers.getVerticalGridView();
-        grid.setVerticalSpacing(0);
+        grid.setVerticalSpacing(dp(4));
         grid.setWindowAlignment(androidx.leanback.widget.VerticalGridView.WINDOW_ALIGN_BOTH_EDGE);
         grid.setWindowAlignmentOffset(0);
         grid.setWindowAlignmentOffsetPercent(50);

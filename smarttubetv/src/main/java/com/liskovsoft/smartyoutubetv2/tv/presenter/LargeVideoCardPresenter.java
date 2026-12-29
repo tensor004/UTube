@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
 import android.content.Context;
+import android.text.SpannableStringBuilder;
 import android.util.Pair;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,12 +18,16 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImage
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * UTube: big thumbnail with the title, the channel and the views on their own lines
  */
 public class LargeVideoCardPresenter extends VideoCardPresenter {
     private static final String SEPARATORS = "\\s*[\u2022\u00B7]\\s*|[\\s\u00A0]{2,}|\n";
+    private static final Pattern DATE_PREFIX = Pattern.compile(
+            "(Published|Premiered|Streamed live|Streamed|Uploaded)( on)?\\s+", Pattern.CASE_INSENSITIVE);
     private final int mWidthDp;
     private final int mHeightDp;
 
@@ -39,7 +44,7 @@ public class LargeVideoCardPresenter extends VideoCardPresenter {
         TextView content = holder.view.findViewById(R.id.content_text);
 
         if (info != null) {
-            info.getLayoutParams().height = toPx(parent.getContext(), 90);
+            info.getLayoutParams().height = toPx(parent.getContext(), 108);
         }
 
         // Channel and views follow the title directly, without a gap
@@ -69,6 +74,14 @@ public class LargeVideoCardPresenter extends VideoCardPresenter {
         Video video = (Video) item;
         ComplexImageCardView cardView = (ComplexImageCardView) viewHolder.view;
         cardView.setTag(R.id.content_text, video.videoId);
+
+        // A short title takes one line, so the channel sits right under it
+        TextView title = cardView.findViewById(R.id.title_text);
+
+        if (title != null) {
+            title.setMinLines(1);
+            title.setMaxLines(2);
+        }
 
         if (video.videoId == null || video.isLive || video.isUpcoming || split(video.getSecondTitle()).size() > 1) {
             return;
@@ -135,11 +148,34 @@ public class LargeVideoCardPresenter extends VideoCardPresenter {
         return result;
     }
 
+    /**
+     * "Published on Oct 25, 2009" -> "Oct 25, 2009"
+     */
+    public static CharSequence dateOnly(CharSequence text) {
+        if (text == null) {
+            return null;
+        }
+
+        SpannableStringBuilder result = new SpannableStringBuilder(text);
+        Matcher matcher = DATE_PREFIX.matcher(text.toString());
+        List<int[]> found = new ArrayList<>();
+
+        while (matcher.find()) {
+            found.add(new int[] {matcher.start(), matcher.end()});
+        }
+
+        for (int i = found.size() - 1; i >= 0; i--) {
+            result.delete(found.get(i)[0], found.get(i)[1]);
+        }
+
+        return result;
+    }
+
     private static List<String> split(CharSequence text) {
         List<String> result = new ArrayList<>();
 
         if (text != null) {
-            for (String part : text.toString().split(SEPARATORS)) {
+            for (String part : dateOnly(text).toString().split(SEPARATORS)) {
                 // Skip channel handles, they only repeat the name
                 if (!part.trim().isEmpty() && !part.trim().startsWith("@")) {
                     result.add(part.trim());

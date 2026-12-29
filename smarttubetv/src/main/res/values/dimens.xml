@@ -6,7 +6,7 @@
     <dimen name="card_width">200dp</dimen>
     <dimen name="card_height">110dp</dimen>
     <!-- text_badge_image_view.xml, default: 12sp -->
-    <dimen name="card_badge_text_size">14sp</dimen>
+    <dimen name="card_badge_text_size">12sp</dimen>
 
     <dimen name="shorts_card_width">120dp</dimen>
     <dimen name="shorts_card_height">200dp</dimen>
@@ -95,6 +95,9 @@
     -->
     <!--<dimen name="lb_browse_item_horizontal_spacing">15dp</dimen>-->
     <!--<dimen name="lb_browse_item_vertical_spacing">15dp</dimen>-->
+    <!-- UTube: gap between cards in a row, no zoom on the sidebar pill -->
+    <dimen name="lb_browse_item_horizontal_spacing">22dp</dimen>
+    <item format="float" name="lb_browse_header_select_scale" type="dimen">1.0</item>
     <dimen name="grid_item_horizontal_spacing">15dp</dimen>
     <dimen name="grid_item_vertical_spacing">15dp</dimen>
     <dimen name="grid_horizontal_margin">25dp</dimen>

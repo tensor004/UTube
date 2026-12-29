@@ -237,7 +237,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         Collection<Video> pinnedItems = getSidebarService().getPinnedItems();
 
         for (Video item : pinnedItems) {
-            if (item != null) {
+            if (item != null && !isHiddenSection(item.sectionId)) {
                 if (item.sectionId == -1) { // pinned channel or playlist
                     BrowseSection section = createPinnedSection(item);
                     mSections.add(section);
@@ -249,6 +249,26 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * UTube: sections left out of the sidebar
+     */
+    private static boolean isHiddenSection(int sectionId) {
+        switch (sectionId) {
+            case MediaGroup.TYPE_KIDS_HOME:
+            case MediaGroup.TYPE_SPORTS:
+            case MediaGroup.TYPE_LIVE:
+            case MediaGroup.TYPE_GAMING:
+            case MediaGroup.TYPE_NEWS:
+            case MediaGroup.TYPE_MUSIC:
+            case MediaGroup.TYPE_CHANNEL_UPLOADS:
+            case MediaGroup.TYPE_USER_PLAYLISTS:
+            case MediaGroup.TYPE_MY_VIDEOS:
+                return true;
+            default:
+                return false;
         }
     }
 
@@ -307,7 +327,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         // Empty Home on first run fix. Switch to something non-empty.
         if (!getSignInService().isSigned() && VideoStateService.instance(getContext()).isEmpty()) {
-            bootSectionId = MediaGroup.TYPE_MUSIC;
+            bootSectionId = MediaGroup.TYPE_HOME; // UTube: Music is not in the sidebar
         }
 
         int index = 0;
