@@ -162,7 +162,7 @@ public class ErrorSupportFragment extends BrandedSupportFragment {
         mErrorFrame = (ViewGroup) root.findViewById(R.id.error_frame);
         updateBackground();
 
-        installTitleView(inflater, mErrorFrame, savedInstanceState);
+        // UTube: no title view here, the browse screen already has one (it showed up twice)
 
         mImageView = (ImageView) root.findViewById(R.id.image);
         updateImageDrawable();
