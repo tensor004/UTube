@@ -194,7 +194,15 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
         ImageView searchIcon = root.findViewById(R.id.utube_side_search_icon);
 
         // Choose, add or remove accounts
-        account.setOnClickListener(v -> AccountSettingsPresenter.instance(getContext()).show());
+        account.setOnClickListener(v -> {
+            android.util.Log.e("UTUBE", "account click");
+            AccountSettingsPresenter.instance(getContext()).show();
+        });
+        account.setOnKeyListener((v, keyCode, event) -> {
+            android.util.Log.e("UTUBE", "account key " + event);
+            return false;
+        });
+        account.setOnFocusChangeListener((v, hasFocus) -> android.util.Log.e("UTUBE", "account focus " + hasFocus));
         account.setOnLongClickListener(v -> {
             AccountSettingsPresenter.instance(getContext()).show();
             return true;

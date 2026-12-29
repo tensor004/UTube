@@ -28,6 +28,7 @@ adb shell uiautomator dump /sdcard/ui.xml; echo "UI_DUMP"; adb exec-out cat /sdc
 # the account button at the top of the sidebar
 adb shell input keyevent KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP; sleep 2; shot account_focus
 adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 4; shot account; crashes account
+adb logcat -d | grep -E "UTUBE|ActivityTaskManager: START|AppDialog" | tail -40
 adb shell input keyevent KEYCODE_BACK; sleep 2
 # search results give video cards even when signed out
 adb shell "am start -a android.intent.action.VIEW -d 'https://www.youtube.com/results?search_query=nature+documentary' $PKG"
