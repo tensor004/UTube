@@ -25,17 +25,27 @@ shot home; crashes home
 adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 3; shot row2
 adb shell input keyevent KEYCODE_DPAD_LEFT; sleep 3; shot sidebar
 adb shell uiautomator dump /sdcard/ui.xml; echo "UI_DUMP"; adb exec-out cat /sdcard/ui.xml | tr '>' '\n' | grep -E "utube_|browse_headers"
+# the account button at the top of the sidebar
+adb shell input keyevent KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP; sleep 2; shot account_focus
+adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 4; shot account; crashes account
+adb shell input keyevent KEYCODE_BACK; sleep 2
 # search results give video cards even when signed out
 adb shell "am start -a android.intent.action.VIEW -d 'https://www.youtube.com/results?search_query=nature+documentary' $PKG"
 sleep 30
 shot cards; crashes cards
 adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 8; shot cards2
+adb shell input keyevent 22 22 22; sleep 6; shot cards_right
 adb logcat -c; adb logcat -b crash -c
 adb shell am start -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=aqz-KE-bpKQ" "$PKG"
 sleep 40
 shot video
 adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 3
 shot controls
+# focus a button, then go down to the suggestions
+adb shell input keyevent KEYCODE_DPAD_LEFT KEYCODE_DPAD_LEFT; sleep 1; shot button_focus
+adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 3; shot suggestions
+adb shell input keyevent 22 22; sleep 4; shot suggestions_right
+adb shell input keyevent KEYCODE_DPAD_UP; sleep 2; shot back_up
 # show the controls again, then move to the settings button at the end of the row
 adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 2

@@ -27,6 +27,9 @@ import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ListRow;
 import androidx.leanback.widget.ListRowPresenter;
 import androidx.leanback.widget.ObjectAdapter;
+import androidx.leanback.widget.OnChildViewHolderSelectedListener;
+import androidx.leanback.widget.VerticalGridView;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.leanback.widget.OnItemViewSelectedListener;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.Row;
@@ -203,6 +206,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void onStart() {
         super.onStart();
 
+        setupControlsAutoHide();
+
         // Fix controls pop-up on Activity start/resume.
         // Should be called on earlier stage.
         hideControlsOverlay(true);
@@ -339,6 +344,30 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         return selectedPosition;
     }
+
+    /**
+     * UTube: the buttons get out of the way while browsing suggestions
+     */
+    private void setupControlsAutoHide() {
+        if (mRowsSupportFragment == null || mRowsSupportFragment.getVerticalGridView() == null) {
+            return;
+        }
+
+        VerticalGridView grid = mRowsSupportFragment.getVerticalGridView();
+        grid.removeOnChildViewHolderSelectedListener(mControlsAutoHide);
+        grid.addOnChildViewHolderSelectedListener(mControlsAutoHide);
+    }
+
+    private final OnChildViewHolderSelectedListener mControlsAutoHide = new OnChildViewHolderSelectedListener() {
+        @Override
+        public void onChildViewHolderSelected(RecyclerView parent, RecyclerView.ViewHolder child, int position, int subposition) {
+            RecyclerView.ViewHolder controls = parent.findViewHolderForAdapterPosition(0);
+
+            if (controls != null) {
+                controls.itemView.setAlpha(position > 0 ? 0 : 1);
+            }
+        }
+    };
 
     private void setPlayerRowIndex(int index) {
         if (mRowsSupportFragment != null && mRowsSupportFragment.getVerticalGridView() != null) {

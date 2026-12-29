@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.bumptech.glide.Glide;
@@ -194,7 +193,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
         View search = root.findViewById(R.id.utube_side_search);
         ImageView searchIcon = root.findViewById(R.id.utube_side_search_icon);
 
-        account.setOnClickListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
+        // Choose, add or remove accounts
+        account.setOnClickListener(v -> AccountSettingsPresenter.instance(getContext()).show());
         account.setOnLongClickListener(v -> {
             AccountSettingsPresenter.instance(getContext()).show();
             return true;
