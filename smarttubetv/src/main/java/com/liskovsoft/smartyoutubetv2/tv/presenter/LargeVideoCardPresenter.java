@@ -28,7 +28,7 @@ public class LargeVideoCardPresenter extends VideoCardPresenter {
     private static final String SEPARATORS = "\\s*[\u2022\u00B7]\\s*|[\\s\u00A0]{2,}|\n";
     private static final Pattern DATE_PREFIX = Pattern.compile(
             "(Published|Premiered|Streamed live|Streamed|Uploaded)( on)?\\s+", Pattern.CASE_INSENSITIVE);
-    private static final int MAX_CHANNEL_LENGTH = 30;
+    private static final int MAX_CHANNEL_LENGTH = 26;
     private final int mWidthDp;
     private final int mHeightDp;
 
