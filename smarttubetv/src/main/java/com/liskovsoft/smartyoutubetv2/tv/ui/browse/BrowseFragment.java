@@ -172,7 +172,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
             }
         });
 
-        setupSidebarItems();
+        MediaServiceManager.instance().addAccountListener(this);
+        // The account may be restored a bit later
+        mHandler.postDelayed(this::updateAccount, 2_000);
 
         if (getView() != null) {
             getView().post(() -> expandSidebar(isShowingHeaders()));
@@ -194,15 +196,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
         ImageView searchIcon = root.findViewById(R.id.utube_side_search_icon);
 
         // Choose, add or remove accounts
-        account.setOnClickListener(v -> {
-            android.util.Log.e("UTUBE", "account click");
-            AccountSettingsPresenter.instance(getContext()).show();
-        });
-        account.setOnKeyListener((v, keyCode, event) -> {
-            android.util.Log.e("UTUBE", "account key " + event);
-            return false;
-        });
-        account.setOnFocusChangeListener((v, hasFocus) -> android.util.Log.e("UTUBE", "account focus " + hasFocus));
+        account.setOnClickListener(v -> AccountSettingsPresenter.instance(getContext()).show());
         account.setOnLongClickListener(v -> {
             AccountSettingsPresenter.instance(getContext()).show();
             return true;
@@ -216,10 +210,6 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
             }
         });
 
-        MediaServiceManager.instance().addAccountListener(this);
-        updateAccount();
-        // The account may be restored a bit later
-        mHandler.postDelayed(this::updateAccount, 2_000);
     }
 
     @Override
@@ -267,6 +257,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView,
         if (headers == null || headers.getView() == null || headers.getVerticalGridView() == null) {
             return;
         }
+
+        // The sidebar view doesn't exist yet when the screen is created, so wire it up here
+        setupSidebarItems();
 
         View root = headers.getView();
         View list = headers.getVerticalGridView();
