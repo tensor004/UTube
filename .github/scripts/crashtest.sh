@@ -41,10 +41,11 @@ sleep 40
 shot video
 adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 3
 shot controls
-# focus a button, then go down to the suggestions
-adb shell input keyevent KEYCODE_DPAD_LEFT KEYCODE_DPAD_LEFT; sleep 1; shot button_focus
+# from the seek bar to the buttons, onto Subscribe, then down to the suggestions
+adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1
+adb shell input keyevent 21 21 21; sleep 1; shot pill_focus
 adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 3; shot suggestions
-adb shell input keyevent 22 22; sleep 4; shot suggestions_right
+adb shell input keyevent 22 22; sleep 3; shot suggestions_right
 adb shell input keyevent KEYCODE_DPAD_UP; sleep 2; shot back_up
 # show the controls again, then move to the settings button at the end of the row
 adb shell input keyevent KEYCODE_BACK; sleep 2
