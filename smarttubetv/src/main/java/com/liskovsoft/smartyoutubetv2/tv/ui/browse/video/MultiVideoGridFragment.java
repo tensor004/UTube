@@ -27,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.tv.presenter.ChannelCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CustomVerticalGridPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.SearchFieldPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.SearchFieldPresenter.SearchFieldCallback;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.LargeVideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.OnItemLongPressedListener;
@@ -61,7 +62,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
 
         mMainPresenter = getMainPresenter();
         mCardPresenter1 = new ChannelCardPresenter();
-        mCardPresenter2 = new VideoCardPresenter();
+        mCardPresenter2 = new LargeVideoCardPresenter();
         mBackgroundManager = ((LeanbackActivity) getActivity()).getBackgroundManager();
         mVideoGridScale = MainUIData.instance(getActivity()).getVideoGridScale();
 

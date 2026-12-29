@@ -28,8 +28,16 @@ public class LargeVideoCardPresenter extends VideoCardPresenter {
     private static final String SEPARATORS = "\\s*[\u2022\u00B7]\\s*|[\\s\u00A0]{2,}|\n";
     private static final Pattern DATE_PREFIX = Pattern.compile(
             "(Published|Premiered|Streamed live|Streamed|Uploaded)( on)?\\s+", Pattern.CASE_INSENSITIVE);
+    private static final int MAX_CHANNEL_LENGTH = 30;
     private final int mWidthDp;
     private final int mHeightDp;
+
+    /**
+     * Same card text at the usual grid size
+     */
+    public LargeVideoCardPresenter() {
+        this(0, 0);
+    }
 
     public LargeVideoCardPresenter(int widthDp, int heightDp) {
         mWidthDp = widthDp;
@@ -60,7 +68,7 @@ public class LargeVideoCardPresenter extends VideoCardPresenter {
             params.bottomMargin = 0;
             content.setLayoutParams(params);
             content.setMinLines(1);
-            content.setMaxLines(2);
+            content.setMaxLines(3); // a long channel name mustn't push the views out
             content.setTextSize(12);
         }
 
@@ -103,8 +111,17 @@ public class LargeVideoCardPresenter extends VideoCardPresenter {
 
     @Override
     protected Pair<Integer, Integer> getCardDimensPx(Context context) {
+        if (mWidthDp == 0) {
+            return super.getCardDimensPx(context);
+        }
+
         float scale = MainUIData.instance(context).getVideoGridScale();
         return new Pair<>(Math.round(toPx(context, mWidthDp) * scale), Math.round(toPx(context, mHeightDp) * scale));
+    }
+
+    @Override
+    protected boolean isCardTextAutoScrollEnabled(Context context) {
+        return false; // the focused title keeps its two lines
     }
 
     @Override
@@ -132,7 +149,13 @@ public class LargeVideoCardPresenter extends VideoCardPresenter {
             return parts.isEmpty() ? text : parts.get(0);
         }
 
-        StringBuilder result = new StringBuilder(parts.get(0)).append('\n');
+        String channel = parts.get(0);
+
+        if (channel.length() > MAX_CHANNEL_LENGTH) {
+            channel = channel.substring(0, MAX_CHANNEL_LENGTH).trim() + "\u2026";
+        }
+
+        StringBuilder result = new StringBuilder(channel).append('\n');
 
         // Source order is date, views. Show views first.
         boolean dateFirst = parts.size() == 3 && parts.get(1).contains("ago");
