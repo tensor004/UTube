@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Emulator test only: the comments button shows sample comments (YouTube blocks signed-out emulators)."""
 p = 'common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/playback/controllers/CommentsController.java'
-s = open(p, 'rb').read().decode().replace('\\r\\n', '\\n')
+s = open(p, 'rb').read().decode().replace('\r\n', '\n')
 
 
 def sub(a, b):
@@ -12,8 +12,8 @@ def sub(a, b):
 
 sub('if (mCommentsKey != null && mLiveChatKey == null) {', 'if (true) {')
 sub('if (mCommentsKey == null && mLiveChatKey == null) {', 'if (false) {')
-sub('if (mCommentsKey == null) {\\n            return;', 'if (false) {\\n            return;')
-sub('                loadComments(this, mCommentsKey);\\n', '                addCommentGroup(sample());\\n')
+sub('if (mCommentsKey == null) {\n            return;', 'if (false) {\n            return;')
+sub('                loadComments(this, mCommentsKey);\n', '                addCommentGroup(sample());\n')
 s = s.rstrip()[:-1] + """
     private static CommentGroup sample() {
         java.util.List<CommentItem> list = new java.util.ArrayList<>();
