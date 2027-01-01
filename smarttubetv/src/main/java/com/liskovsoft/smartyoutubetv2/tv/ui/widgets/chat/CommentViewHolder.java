@@ -4,6 +4,7 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
+import android.util.TypedValue;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.ImageView;
@@ -12,7 +13,6 @@ import android.widget.TextView;
 import com.liskovsoft.mediaserviceinterfaces.data.CommentItem;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.stfalcon.chatkit.messages.MessageHolders;
-import com.stfalcon.chatkit.messages.MessagesListStyle;
 
 import java.util.regex.Matcher;
 
@@ -41,20 +41,16 @@ public class CommentViewHolder extends MessageHolders.IncomingTextMessageViewHol
     }
 
     @Override
-    public void applyStyle(MessagesListStyle style) {
-        int textSize = (int) text.getTextSize();
-        super.applyStyle(style);
-        // Keep the sizes from the layout. The item itself takes focus, not its text.
-        text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textSize);
+    public void onBind(ChatItemMessage message) {
+        super.onBind(message);
+
+        // The list style overrides the layout's text size, and the item takes focus, not its text
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        text.setTextColor(0xFFF1F1F1);
         text.setMovementMethod(null);
         text.setFocusable(false);
         text.setClickable(false);
         text.setLongClickable(false);
-    }
-
-    @Override
-    public void onBind(ChatItemMessage message) {
-        super.onBind(message);
 
         CommentItem item = message.getCommentItem();
 
