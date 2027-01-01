@@ -15,6 +15,14 @@ sub('if (mCommentsKey == null && mLiveChatKey == null) {', 'if (false) {')
 sub('if (mCommentsKey == null) {\n            return;', 'if (false) {\n            return;')
 sub('                loadComments(this, mCommentsKey);\n', '                addCommentGroup(sample());\n')
 s = s.rstrip()[:-1] + """
+    @Override
+    public boolean onKeyDown(int keyCode) {
+        if (keyCode == android.view.KeyEvent.KEYCODE_PROG_RED) {
+            openCommentsDialog();
+            return true;
+        }
+        return false;
+    }
     private static CommentGroup sample() {
         java.util.List<CommentItem> list = new java.util.ArrayList<>();
         list.add(item("1", "@adda247-skills", "Join the free live classes today: https://www.youtube.com/watch?v=abcdefghijk&list=PL1234567890 and follow us for daily updates.", "53", "20 hours ago", "8 replies"));
