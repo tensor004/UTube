@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/lb_preference_decor_list_background"
+    android:elevation="@dimen/lb_preference_decor_elevation"
+    android:orientation="vertical"
+    android:transitionGroup="false">
+
+    <TextView
+        android:id="@+id/comments_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp"
+        android:paddingTop="22dp"
+        android:fontFamily="@font/inter_medium"
+        android:text="@string/comments_title"
+        android:textColor="@color/white"
+        android:textSize="20sp" />
+
+    <TextView
+        android:id="@+id/decor_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="12dp"
+        android:fontFamily="@font/inter"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textColor="#99FFFFFF"
+        android:textSize="12sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginBottom="4dp"
+        android:background="#1FFFFFFF" />
+
+    <com.stfalcon.chatkit.messages.MessagesList
+        android:id="@+id/messagesList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:showIncomingTime="false"
+        app:isMessageFocusable="true"
+        app:incomingBubblePaddingLeft="10dp"
+        app:incomingBubblePaddingRight="10dp"
+        app:incomingBubblePaddingTop="8dp"
+        app:incomingBubblePaddingBottom="8dp"
+        app:incomingAvatarWidth="28dp"
+        app:incomingAvatarHeight="28dp"
+        app:incomingDefaultBubbleColor="@android:color/transparent"
+        app:incomingDefaultBubbleSelectedColor="#24FFFFFF"
+        app:incomingDefaultBubblePressedColor="#33FFFFFF"
+        app:incomingTextColor="@color/white" />
+
+</LinearLayout>

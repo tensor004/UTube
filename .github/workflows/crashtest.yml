@@ -18,6 +18,7 @@ jobs:
         run: |
           keytool -genkeypair -keystore "$PWD/temp.jks" -storepass android -keypass android -alias utube -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=UTube"
           printf 'storeFile=%s\nstorePassword=android\nkeyAlias=utube\nkeyPassword=android\n' "$PWD/temp.jks" > keystore.properties
+      - run: python3 .github/scripts/fake_comments.py
       - run: ./gradlew assembleStfdroidRelease
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
       - name: Allow hardware acceleration
