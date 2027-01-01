@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Laid over each activity theme so every text without its own font gets Inter -->
-    <style name="Utube.Font">
+    <style name="UtubeFont">
         <item name="android:fontFamily">@font/inter</item>
     </style>
 </resources>
