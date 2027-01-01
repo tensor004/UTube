@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.common;
 
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -30,6 +31,7 @@ public abstract class LeanbackActivity extends MotherActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getTheme().applyStyle(R.style.Utube_Font, true);
         mBackgroundManager = new UriBackgroundManager(this);
         mModeSyncManager = ModeSyncManager.instance();
         mDoubleBackManager = new DoubleBackManager2(this);

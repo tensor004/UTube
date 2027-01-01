@@ -65,6 +65,10 @@ public class ComplexImageView extends RelativeLayout {
      * Main trick is to apply visibility to child image views<br/>
      * See: androidx.leanback.widget.BaseCardView#findChildrenViews()
      */
+    ImageView getMainImageView() {
+        return mMainImage;
+    }
+
     @Override
     public void setVisibility(int visibility) {
         super.setVisibility(visibility);

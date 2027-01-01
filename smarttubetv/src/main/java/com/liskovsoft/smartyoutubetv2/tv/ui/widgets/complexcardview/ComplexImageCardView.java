@@ -13,6 +13,9 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class ComplexImageCardView extends ImageCardView {
+    private static final long AUTO_OPEN_DELAY_MS = 25_000;
+    private final Runnable mOpenFullscreen = this::openFullscreen;
+    private Video mAutoOpenVideo;
     private ComplexImageView mComplexImageView;
     private Handler mHandler;
     private boolean mIsCardTextAutoScrollEnabled;
@@ -100,6 +103,7 @@ public class ComplexImageCardView extends ImageCardView {
         }
 
         enableVideoPreview(selected);
+        scheduleFullscreen(selected);
     }
 
     @Override
@@ -156,6 +160,41 @@ public class ComplexImageCardView extends ImageCardView {
 
     public void enableBadge(boolean enabled) {
         mIsBadgeEnabled = enabled;
+    }
+
+    /**
+     * Resting on a video opens it full screen. Null turns it off for this card.
+     */
+    public void setAutoOpen(Video video) {
+        mAutoOpenVideo = video;
+    }
+
+    private void scheduleFullscreen(boolean selected) {
+        removeCallbacks(mOpenFullscreen);
+
+        if (selected && mAutoOpenVideo != null) {
+            postDelayed(mOpenFullscreen, AUTO_OPEN_DELAY_MS);
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        removeCallbacks(mOpenFullscreen);
+        super.onDetachedFromWindow();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasWindowFocus) {
+        super.onWindowFocusChanged(hasWindowFocus);
+
+        // A menu or another screen is on top: start counting again once it's gone
+        scheduleFullscreen(hasWindowFocus && hasFocus());
+    }
+
+    private void openFullscreen() {
+        if (mAutoOpenVideo != null && hasFocus() && hasWindowFocus() && isShown()) {
+            FullscreenTransition.run(this, mComplexImageView.getMainImageView(), mAutoOpenVideo.bgImageUrl != null ? mAutoOpenVideo.bgImageUrl : mAutoOpenVideo.cardImageUrl, this::performClick);
+        }
     }
 
     public void enableTextAutoScroll(boolean enabled) {

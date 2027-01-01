@@ -21,7 +21,7 @@ jobs:
       - run: ./gradlew assembleStfdroidRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: utube-apk
+          name: utube-apk-${{ github.run_number }}
           path: smarttubetv/build/outputs/apk/stfdroid/release/*armeabi-v7a.apk
           if-no-files-found: error
           retention-days: 1

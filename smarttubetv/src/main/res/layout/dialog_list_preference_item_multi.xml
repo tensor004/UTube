@@ -36,7 +36,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/lb_preference_item_primary_text_margin_bottom"
-            android:fontFamily="sans-serif"
+            android:fontFamily="@font/inter"
             android:textColor="@color/utube_row_text"
             android:duplicateParentState="true"
             android:textSize="@dimen/lb_preference_item_primary_text_size"/>

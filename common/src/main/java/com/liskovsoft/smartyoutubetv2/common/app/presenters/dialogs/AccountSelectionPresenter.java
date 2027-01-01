@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs;
 
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
@@ -71,7 +72,7 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
     }
 
     private void createAndShowDialog(List<Account> accounts, List<Drawable> icons, boolean force) {
-        if (accounts.size() <= 1 && !force) {
+        if (accounts.isEmpty() && !force) {
             return;
         }
 
@@ -106,6 +107,12 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.dialog_account_list), optionItems);
+
+        settingsPresenter.appendSingleButton(UiOptionItem.from(
+                getContext().getString(R.string.dialog_add_account), optionItem -> {
+                    settingsPresenter.closeDialog();
+                    YTSignInPresenter.instance(getContext()).start();
+                }));
     }
 
     private void nextAccountOrDialog(List<Account> accounts) {

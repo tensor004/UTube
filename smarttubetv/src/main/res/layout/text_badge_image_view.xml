@@ -42,7 +42,7 @@
                   android:paddingBottom="3dp"
                   android:textSize="@dimen/card_badge_text_size"
                   style="@style/TextAppearance.Leanback.ImageCardView.Content"
-                  android:fontFamily="sans-serif-medium"
+                  android:fontFamily="@font/inter_medium"
                   android:textColor="#FFFFFFFF" />
         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.styled.CardProgressBar
             android:id="@+id/clip_progress"

@@ -26,6 +26,7 @@
 
     <!-- Color scheme: Teal (Default) -->
     <style name="App.Theme.Leanback.Player" parent="Theme.Leanback">
+        <item name="rowHeaderStyle">@style/Utube.RowHeader</item>
         <!-- <item name="android:windowBackground">@null</item> -->
         <!-- NOTE: don't use transparency because the BackgroundManager won't work (BackgroundManager:778) -->
         <item name="android:windowBackground">@android:color/black</item>
@@ -48,7 +49,7 @@
     </style>
     <!-- UTube: row titles -->
     <style name="Utube.RowHeader" parent="Widget.Leanback.Row.Header">
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
         <item name="android:textColor">#FFF1F1F1</item>
         <item name="android:textSize">16sp</item>
     </style>

@@ -595,6 +595,15 @@ public class TrackSelectorManager implements TrackSelectorCallback {
      * Trying to filter languages preferred by the user
      */
     private MediaTrack[][] filterByLanguage(MediaTrack[][] trackGroupList, MediaTrack originTrack) {
+        // UTube: a video with auto dubs starts with its original sound. Picking a track by hand still works.
+        if (originTrack instanceof AudioTrack && originTrack.isSaved && hasAudio(trackGroupList, "dubbed-auto")) {
+            MediaTrack[][] original = filterOriginal(trackGroupList);
+
+            if (original.length > 0) {
+                return original;
+            }
+        }
+
         if (!(originTrack instanceof AudioTrack) || trackGroupList.length <= 2) { // non-translated list has max 2 groups
             return trackGroupList;
         }
@@ -722,6 +731,64 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         return trackGroupList;
+    }
+
+    private static boolean hasAudio(MediaTrack[][] trackGroupList, String kind) {
+        for (MediaTrack[] trackGroup : trackGroupList) {
+            if (trackGroup == null) {
+                continue;
+            }
+
+            for (MediaTrack track : trackGroup) {
+                if (track != null && track.format != null && Helpers.contains(track.format.language, kind)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Original tracks only, the ~128 kbps mp4a ones when the video has them
+     */
+    private static MediaTrack[][] filterOriginal(MediaTrack[][] trackGroupList) {
+        List<MediaTrack[]> all = new ArrayList<>();
+        List<MediaTrack[]> preferred = new ArrayList<>();
+
+        for (MediaTrack[] trackGroup : trackGroupList) {
+            if (trackGroup == null) {
+                continue;
+            }
+
+            List<MediaTrack> original = new ArrayList<>();
+            List<MediaTrack> mp4a = new ArrayList<>();
+
+            for (MediaTrack track : trackGroup) {
+                if (track == null || track.format == null || !Helpers.contains(track.format.language, DEFAULT_LANGUAGE)) {
+                    continue;
+                }
+
+                original.add(track);
+
+                String codecs = track.format.codecs;
+
+                // Skip the low quality (~48 kbps) and surround variants
+                if (codecs != null && codecs.startsWith("mp4a") && track.format.bitrate > 96_000 && track.format.bitrate < 200_000) {
+                    mp4a.add(track);
+                }
+            }
+
+            if (!original.isEmpty()) {
+                all.add(original.toArray(new MediaTrack[0]));
+            }
+
+            if (!mp4a.isEmpty()) {
+                preferred.add(mp4a.toArray(new MediaTrack[0]));
+            }
+        }
+
+        return (preferred.isEmpty() ? all : preferred).toArray(new MediaTrack[0][]);
     }
 
     // Track array manipulation.

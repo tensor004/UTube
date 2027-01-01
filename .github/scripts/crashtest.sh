@@ -34,6 +34,11 @@ adb shell "am start -a android.intent.action.VIEW -d 'https://www.youtube.com/re
 sleep 30
 shot cards; crashes cards
 adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 8; shot cards2
+# rest on a card: it should grow into the player
+sleep 22; shot auto_open; crashes auto_open
+adb shell dumpsys activity activities | grep -m1 ResumedActivity
+adb shell input keyevent KEYCODE_BACK KEYCODE_BACK; sleep 4
+adb shell "am start -a android.intent.action.VIEW -d 'https://www.youtube.com/results?search_query=nature+documentary' $PKG"; sleep 20
 adb shell input keyevent 22 22 22; sleep 6; shot cards_right
 adb logcat -c; adb logcat -b crash -c
 adb shell am start -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=aqz-KE-bpKQ" "$PKG"

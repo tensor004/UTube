@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks;
 
+import com.liskovsoft.smartyoutubetv2.tv.util.Fonts;
 import android.widget.TextView;
 import android.text.TextUtils;
 import android.graphics.Color;
@@ -96,7 +97,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                     private void styleLine(TextView line, int sizeSp, int color) {
                         line.setTextSize(sizeSp);
                         line.setTextColor(color);
-                        line.setTypeface(Typeface.create(sizeSp > 20 ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
+                        line.setTypeface(sizeSp > 20 ? Fonts.medium(line.getContext()) : Fonts.regular(line.getContext()));
                         line.setMaxLines(1);
                         line.setEllipsize(TextUtils.TruncateAt.END);
                     }

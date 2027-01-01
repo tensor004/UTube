@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
+import com.liskovsoft.smartyoutubetv2.tv.util.Fonts;
 import android.view.ViewOutlineProvider;
 import android.graphics.Outline;
 import android.graphics.Color;
@@ -101,11 +102,11 @@ public class VideoCardPresenter extends LongClickPresenter {
         TextView content = cardView.findViewById(R.id.content_text);
 
         if (title != null) {
-            title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            title.setTypeface(Fonts.medium(cardView.getContext()));
         }
 
         if (content != null) {
-            content.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+            content.setTypeface(Fonts.regular(cardView.getContext()));
         }
     }
 
@@ -183,6 +184,9 @@ public class VideoCardPresenter extends LongClickPresenter {
             cardView.setMute(mCardPreviewType == MainUIData.CARD_PREVIEW_MUTED);
         }
 
+        boolean canAutoOpen = mCardPreviewType != MainUIData.CARD_PREVIEW_DISABLED && video.videoId != null;
+        cardView.setAutoOpen(canAutoOpen && !video.isUpcoming ? video : null);
+
         cardView.setMainImageDimensions(mWidth, mHeight);
 
         if (context instanceof Activity && ((Activity) context).isDestroyed()) {
@@ -218,6 +222,8 @@ public class VideoCardPresenter extends LongClickPresenter {
         super.onUnbindViewHolder(viewHolder);
 
         ComplexImageCardView cardView = (ComplexImageCardView) viewHolder.view;
+
+        cardView.setAutoOpen(null);
 
         // Remove references to images so that the garbage collector can free up memory.
         cardView.setBadgeImage(null);

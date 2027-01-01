@@ -16,7 +16,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="222dp" >
+        android:minHeight="254dp" >
     <LinearLayout
         android:id="@+id/additional_info"
         android:layout_width="wrap_content"

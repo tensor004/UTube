@@ -68,7 +68,7 @@
             android:layout_weight="1"
             android:paddingTop="6dp"
             android:paddingBottom="6dp"
-            android:fontFamily="sans-serif"
+            android:fontFamily="@font/inter"
             android:textColor="@color/utube_row_text"
             android:duplicateParentState="true"
             android:textSize="14sp"/>
@@ -79,7 +79,7 @@
             android:layout_marginStart="12dp"
             android:maxWidth="150dp"
             android:gravity="end"
-            android:fontFamily="sans-serif-condensed"
+            android:fontFamily="@font/inter"
             android:textColor="@color/utube_row_value"
             android:duplicateParentState="true"
             android:textSize="13sp"
