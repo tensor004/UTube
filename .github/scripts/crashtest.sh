@@ -56,7 +56,7 @@ adb shell input keyevent KEYCODE_DPAD_UP; sleep 2; shot back_up
 adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 2
 adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1
-adb shell input keyevent 22 22 22 22; sleep 1; shot comments_button
+adb shell input keyevent 22 22 22 22 22; sleep 1; shot comments_button
 adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 5; shot comments
 adb shell input keyevent KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN; sleep 3; shot comments_down; crashes comments
 adb shell input keyevent KEYCODE_BACK; sleep 2
