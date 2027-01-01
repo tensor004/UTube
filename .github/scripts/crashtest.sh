@@ -44,6 +44,10 @@ adb logcat -c; adb logcat -b crash -c
 adb shell am start -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=aqz-KE-bpKQ" "$PKG"
 sleep 40
 shot video
+# comments panel (sample comments, opened with the red key, see fake_comments.py)
+adb shell input keyevent KEYCODE_PROG_RED; sleep 6; shot comments
+adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 3; shot comments_down; crashes comments
+adb shell input keyevent KEYCODE_BACK; sleep 3
 adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 3
 shot controls
 # from the seek bar to the buttons, onto Subscribe, then down to the suggestions
@@ -52,11 +56,6 @@ adb shell input keyevent 21 21 21; sleep 1; shot pill_focus
 adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 3; shot suggestions
 adb shell input keyevent 22 22; sleep 3; shot suggestions_right
 adb shell input keyevent KEYCODE_DPAD_UP; sleep 2; shot back_up
-# comments panel (sample comments, opened with the red key, see fake_comments.py)
-adb shell input keyevent KEYCODE_BACK; sleep 3
-adb shell input keyevent KEYCODE_PROG_RED; sleep 6; shot comments
-adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 3; shot comments_down; crashes comments
-adb shell input keyevent KEYCODE_BACK; sleep 2
 # show the controls again, then move to the settings button at the end of the row
 adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 2
